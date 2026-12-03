@@ -1,6 +1,6 @@
 /* Ajustes salvos pela prévia editável (python ferramentas/servidor_edicao.py).
    Entram na versão publicada e prevalecem sobre os padrões de conteudo.js. */
-window.AJUSTES_VERSAO = "1795060700071";
+window.AJUSTES_VERSAO = "1796267808582";
 window.AJUSTES = {
   "textos": {
     "fotografia.sub": "Um rolo de cada vez."
@@ -126,14 +126,13 @@ window.AJUSTES = {
       "foto-20"
     ],
     "clientes": [
-      0,
-      1,
-      3,
-      2
+      "pcd",
+      "bem-morar",
+      "flavia"
     ]
   },
   "midias": {
-    "case:0": [
+    "case:pcd": [
       {
         "id": "pcd-luta",
         "tipo": "carrossel",
@@ -204,7 +203,7 @@ window.AJUSTES = {
         "capa": "assets/img/social/pcd-arraia.jpg"
       }
     ],
-    "case:1": [
+    "case:bem-morar": [
       {
         "id": "bm-enxergar",
         "tipo": "carrossel",
@@ -279,45 +278,7 @@ window.AJUSTES = {
         "alt": "Post de ambientação com vaso e flores"
       }
     ],
-    "case:2": [
-      {
-        "id": "tryvia-ferias",
-        "tipo": "imagem",
-        "src": "assets/img/social/tryvia-ferias.jpg",
-        "alt": "Post: férias escolares não mudam só a rotina das famílias"
-      },
-      {
-        "id": "tryvia-pascoa",
-        "tipo": "imagem",
-        "src": "assets/img/social/tryvia-pascoa.jpg",
-        "alt": "Story de endomarketing: nesta Páscoa, espalhe gestos"
-      },
-      {
-        "id": "tryvia-operacao",
-        "tipo": "imagem",
-        "src": "assets/img/social/tryvia-operacao.jpg",
-        "alt": "Post: a operação pensada para ser perfeita"
-      },
-      {
-        "id": "tryvia-transporte",
-        "tipo": "imagem",
-        "src": "assets/img/social/tryvia-transporte.jpg",
-        "alt": "Post: coisas que só quem vive o transporte percebe"
-      },
-      {
-        "id": "tryvia-rotina",
-        "tipo": "imagem",
-        "src": "assets/img/social/tryvia-rotina.jpg",
-        "alt": "Story: o melhor da rotina são as pessoas"
-      },
-      {
-        "id": "tryvia-cafe",
-        "tipo": "imagem",
-        "src": "assets/img/social/tryvia-cafe.jpg",
-        "alt": "Story: café com propósito"
-      }
-    ],
-    "case:3": [
+    "case:flavia": [
       {
         "id": "fv-ep01",
         "tipo": "video",
@@ -513,6 +474,298 @@ window.AJUSTES = {
         }
       },
       "gap": 0.03
+    }
+  },
+  "projetos": {
+    "ollie": {
+      "blocos": [
+        {
+          "id": "abertura",
+          "tipo": "texto",
+          "largura": "abertura",
+          "texto": "A campanha parte desse gap: uma marca vegana, brasileira, voltada para cuidado real que ainda não refletia a pluralidade de quem a consome. O trabalho foi construir uma comunicação que finalmente fizesse sentido para esse público, reconhecendo diferentes histórias, corpos e vivências."
+        },
+        {
+          "id": "s-conceito",
+          "tipo": "secao",
+          "titulo": "Conceito"
+        },
+        {
+          "id": "conceito",
+          "tipo": "texto",
+          "largura": "metade",
+          "texto": "Proteção, Cuidado e Beleza para Peles Brasileiras. Peles da Diversidade. Um reposicionamento: o protetor solar como gesto de reconhecimento. Proteger a pele é proteger a história de quem está dentro dela. A campanha não vende um produto — propõe um estilo de vida onde cada pele é vista, cuidada e valorizada."
+        },
+        {
+          "id": "universo",
+          "tipo": "texto",
+          "largura": "metade",
+          "titulo": "",
+          "texto": "Nem praia nem dermatologia. A Ollie vive num terceiro território brasileiro: o cuidado doméstico da propaganda de cosmético dos anos 80 — Natura primeiros anos, Monange, sabonete em revista de banca. Luz de estúdio limpa, cor sólida como fundo, sorriso sem pose, retrato frontal que lembra foto de família mais do que campanha. Uma nostalgia deslocada: a estética afetiva do passado aplicada pra corrigir o casting que essa estética nunca teve. A Ollie não vira retrô, passa a herdar o calor humano daquela imagem e devolve com a pele que faltava."
+        },
+        {
+          "id": "s-arte",
+          "tipo": "secao",
+          "titulo": "Direção de arte"
+        },
+        {
+          "id": "sistema",
+          "tipo": "texto",
+          "largura": "metade",
+          "titulo": "Sistema visual",
+          "texto": "Amarelo Ollie como marca-registro, sustentado por uma paleta suave de tons pastel nas roupas (verde-água, amarelo manteiga, azul leite). A embalagem em lilás e amarelo entra como cor, não como packshot. Composição em grade: retratos e produto no mesmo nível hierárquico, sem hierarquia entre pele e mercadoria."
+        },
+        {
+          "id": "tipografia",
+          "tipo": "texto",
+          "largura": "metade",
+          "titulo": "Tipografia e peça",
+          "texto": "Wordmark existente da marca preservado. Para a peça publicitária, tipografia serifada em rosa sobre imagem quente e vegetal — deslocando a Ollie do registro clínico para o registro afetivo."
+        },
+        {
+          "id": "s-casting",
+          "tipo": "secao",
+          "titulo": "Casting"
+        },
+        {
+          "id": "direcao",
+          "tipo": "texto",
+          "largura": "terco",
+          "titulo": "Direção",
+          "texto": "Casting de cinco peles, cinco idades, cinco texturas de cabelo. Retrato frontal, fundo neutro, sem estilismo de moda — o corpo é o assunto. Cada modelo segura o produto no rosto: o gesto vira parte do retrato, não pose de reclame."
+        },
+        {
+          "id": "modelos",
+          "tipo": "imagem",
+          "largura": "dois-tercos",
+          "src": "assets/img/trabalhos/ollie-modelos.jpg",
+          "w": 1600,
+          "h": 908,
+          "alt": "Grade da campanha Ollie: retratos das modelos segurando o protetor solar junto ao rosto, entre fotos do produto"
+        },
+        {
+          "id": "s-materiais",
+          "tipo": "secao",
+          "titulo": "Peça publicitária"
+        },
+        {
+          "id": "peca",
+          "tipo": "imagem",
+          "largura": "metade",
+          "src": "assets/img/trabalhos/ollie-capa.jpg",
+          "w": 1080,
+          "h": 1350,
+          "alt": "Peça da campanha Ollie: protetor solar em bastão e embalagens amarela e lilás sobre um banco de palha, entre folhagens"
+        },
+        {
+          "id": "slogan",
+          "tipo": "citacao",
+          "titulo": "Slogan",
+          "texto": "Protege cada tom. Valoriza cada história.",
+          "largura": "metade"
+        }
+      ]
+    }
+  },
+  "layout": {
+    "v": 1,
+    "paginas": {
+      "ollie": {
+        "desktop": {
+          "faixas": [
+            {
+              "id": "s-mx6zd0q84e1",
+              "modo": "fluxo",
+              "mt": 0,
+              "gap": 72,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q8qki",
+                  "fr": 825,
+                  "blocos": [
+                    "abertura"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q8v6u",
+              "modo": "fluxo",
+              "mt": 56,
+              "gap": 72,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q8x49",
+                  "fr": 1000,
+                  "blocos": [
+                    "s-conceito"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q86o5",
+              "modo": "fluxo",
+              "mt": 16,
+              "gap": 48,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q86ge",
+                  "fr": 410,
+                  "blocos": [
+                    "conceito"
+                  ]
+                },
+                {
+                  "id": "c-mx6zd0q879d",
+                  "fr": 542,
+                  "blocos": [
+                    "universo"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q85kp",
+              "modo": "fluxo",
+              "mt": 56,
+              "gap": 72,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q845q",
+                  "fr": 1000,
+                  "blocos": [
+                    "s-arte"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q8xix",
+              "modo": "fluxo",
+              "mt": 16,
+              "gap": 48,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q8vgs",
+                  "fr": 476,
+                  "blocos": [
+                    "sistema"
+                  ]
+                },
+                {
+                  "id": "c-mx6zd0q8e7w",
+                  "fr": 476,
+                  "blocos": [
+                    "tipografia"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q8a4y",
+              "modo": "fluxo",
+              "mt": 56,
+              "gap": 72,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q8h4n",
+                  "fr": 1000,
+                  "blocos": [
+                    "s-casting"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q8zwc",
+              "modo": "fluxo",
+              "mt": 16,
+              "gap": 48,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q8c45",
+                  "fr": 301,
+                  "blocos": [
+                    "direcao"
+                  ]
+                },
+                {
+                  "id": "c-mx6zd0q83ig",
+                  "fr": 651,
+                  "blocos": [
+                    "modelos"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q8lde",
+              "modo": "fluxo",
+              "mt": 56,
+              "gap": 72,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q80ip",
+                  "fr": 1000,
+                  "blocos": [
+                    "s-materiais"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "s-mx6zd0q8w8f",
+              "modo": "fluxo",
+              "mt": 16,
+              "gap": 48,
+              "gapV": 48,
+              "cols": [
+                {
+                  "id": "c-mx6zd0q8q9s",
+                  "fr": 476,
+                  "blocos": [
+                    "peca"
+                  ]
+                },
+                {
+                  "id": "c-mx6zd0q8phg",
+                  "fr": 476,
+                  "blocos": [
+                    "slogan"
+                  ],
+                  "alinhar": "center"
+                }
+              ]
+            }
+          ],
+          "el": {
+            "b:abertura": {
+              "w": 95.4
+            },
+            "b:abertura:texto": {
+              "w": 93.9
+            },
+            "b:modelos": {
+              "w": 100
+            },
+            "b:conceito:texto": {
+              "w": 80
+            },
+            "b:universo:texto": {
+              "w": 100
+            }
+          }
+        }
+      }
     }
   }
 };

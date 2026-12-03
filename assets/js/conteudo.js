@@ -120,16 +120,32 @@ window.PORTFOLIO = {
   },
 
   /* ---------- TRABALHOS ---------- */
-  /* tipo "social": abre com texto e cases por cliente, cada um num carrossel.
-     tipo "projeto": capa + apresentação; ao abrir, galeria na largura inteira.
-     emBreve: true -> card com selo "Em breve", sem abrir. */
+  /* A página Trabalhos mostra três grupos, nesta ordem. O título de cada grupo é editável na prévia. */
+  gruposTrabalhos: [
+    { id: "social", titulo: "Social Media & Conteúdo" },
+    { id: "campanhas", titulo: "Campanhas & Audiovisual" },
+    { id: "digitais", titulo: "Sites & Experiências digitais" },
+  ],
+  /* tipo "social": texto da KIKI Studios + clientes, cada um com a sua vitrine.
+     tipo "projeto": card com capa, título, resumo e botão; a página completa (projeto.html?p=<id>)
+       mostra os blocos. Campos:
+       grupo        -> id do grupo
+       capa, capaW, capaH -> imagem principal do card (proporção original, sem corte)
+       capa2        -> imagem de apoio no card, à direita, alinhada à base da capa (opcional)
+       pagina       -> true: tem página completa; emBreve: true -> selo "Em breve", sem botão nem página
+       botao        -> texto do botão do card
+       link         -> { url, rotulo } externo, abre em outra aba (na página completa)
+       blocos       -> conteúdo da página: secao (título de seção), texto (título + texto),
+                       imagem (largura: "cheia" | "metade" | "terco" | "celular"), citacao.
+     A prévia editável troca textos, imagens, links, ordem e status sem mexer aqui (vai para ajustes.js). */
   trabalhos: [
     {
       id: "social",
       tipo: "social",
+      grupo: "social",
       titulo: "Social Media & Content",
       papel: "KIKI Studios · planejamento, redação e produção de conteúdo",
-      mosaico: ["assets/img/social/pcd-remada.jpg", "assets/img/carrosseis/bm-enxergar/01.jpg", "assets/img/social/tryvia-transporte.jpg"],
+      mosaico: ["assets/img/social/pcd-remada.jpg", "assets/img/carrosseis/bm-enxergar/01.jpg", "assets/video/flavia/fv-ep01.jpg"],
       texto: [
         "Criei a KIKI Studios. É um estúdio de conteúdo, audiovisual e branding. Meu trabalho em social media passa pelo planejamento de pautas, pela redação e pela produção de conteúdo para redes. Abaixo, reuni alguns trabalhos.",
       ],
@@ -137,10 +153,10 @@ window.PORTFOLIO = {
            imagem    -> { tipo: "imagem", src }
            video     -> { tipo: "video", src (arquivo do vídeo), capa (imagem) }
            carrossel -> { tipo: "carrossel", slides: [imagens...], capa (opcional; padrão = 1º slide) }
-         A prévia editável (ferramentas/servidor_edicao.py) troca arquivos e capas, adiciona,
-         remove e reordena peças e slides sem mexer aqui; o resultado vai para ajustes.js. */
+         Cada cliente tem um id fixo: as mídias editadas na prévia ficam em ajustes.js como "case:<id>". */
       cases: [
         {
+          id: "pcd",
           cliente: "PCD em Movimento",
           descricao: "Projeto social de esporte adaptado. Conteúdo, comunicação das ações e cobertura audiovisual.",
           pecas: [
@@ -153,6 +169,7 @@ window.PORTFOLIO = {
           ],
         },
         {
+          id: "bem-morar",
           cliente: "Bem Morar Arquitetura",
           descricao: "Escritório de arquitetura. Planejamento editorial e produção de conteúdo para redes sociais.",
           pecas: [
@@ -165,18 +182,7 @@ window.PORTFOLIO = {
           ],
         },
         {
-          cliente: "Tryvia",
-          descricao: "Tecnologia para o transporte rodoviário. Conteúdo para Instagram e LinkedIn, comunicação interna e institucional, como analista de marketing.",
-          pecas: [
-            { id: "tryvia-transporte", tipo: "imagem", src: "assets/img/social/tryvia-transporte.jpg", alt: "Post: coisas que só quem vive o transporte percebe" },
-            { id: "tryvia-ferias", tipo: "imagem", src: "assets/img/social/tryvia-ferias.jpg", alt: "Post: férias escolares não mudam só a rotina das famílias" },
-            { id: "tryvia-operacao", tipo: "imagem", src: "assets/img/social/tryvia-operacao.jpg", alt: "Post: a operação pensada para ser perfeita" },
-            { id: "tryvia-rotina", tipo: "imagem", src: "assets/img/social/tryvia-rotina.jpg", alt: "Story: o melhor da rotina são as pessoas" },
-            { id: "tryvia-pascoa", tipo: "imagem", src: "assets/img/social/tryvia-pascoa.jpg", alt: "Story de endomarketing: nesta Páscoa, espalhe gestos" },
-            { id: "tryvia-cafe", tipo: "imagem", src: "assets/img/social/tryvia-cafe.jpg", alt: "Story: café com propósito" },
-          ],
-        },
-        {
+          id: "flavia",
           cliente: "Flávia Vasconcelos · Curadoria em Viagem",
           descricao: "Série de vídeos verticais da cobertura da viagem: edição, roteiro de montagem, trilha e legendas, um episódio por dia.",
           pecas: [
@@ -192,33 +198,79 @@ window.PORTFOLIO = {
     {
       id: "ollie",
       tipo: "projeto",
+      grupo: "campanhas",
       titulo: "Ollie",
       papel: "Direção de arte · campanha acadêmica",
-      capa: "assets/img/trabalhos/ollie-capa.jpg",
-      capaFormato: "retrato",
-      /* Texto original do case no Readymag (página Ollie). */
-      resumo: "A Ollie se posiciona como uma marca consciente, mas pouco representativa.",
-      intro: ["A campanha parte desse gap: uma marca vegana, brasileira, voltada para cuidado real que ainda não refletia a pluralidade de quem a consome. O trabalho foi construir uma comunicação que finalmente fizesse sentido para esse público, reconhecendo diferentes histórias, corpos e vivências."],
-      imagem: { src: "assets/img/trabalhos/ollie-modelos.jpg", w: 1600, h: 908, alt: "Grade da campanha Ollie: retratos das modelos segurando o protetor solar junto ao rosto, entre fotos do produto", depoisDe: "Direção" },
-      secoes: [
-        { titulo: "Conceito", texto: "Proteção, Cuidado e Beleza para Peles Brasileiras. Peles da Diversidade. Um reposicionamento: o protetor solar como gesto de reconhecimento. Proteger a pele é proteger a história de quem está dentro dela. A campanha não vende um produto — propõe um estilo de vida onde cada pele é vista, cuidada e valorizada." },
-        { titulo: "Universo", texto: "Nem praia nem dermatologia. A Ollie vive num terceiro território brasileiro: o cuidado doméstico da propaganda de cosmético dos anos 80 — Natura primeiros anos, Monange, sabonete em revista de banca. Luz de estúdio limpa, cor sólida como fundo, sorriso sem pose, retrato frontal que lembra foto de família mais do que campanha. Uma nostalgia deslocada: a estética afetiva do passado aplicada pra corrigir o casting que essa estética nunca teve. A Ollie não vira retrô, passa a herdar o calor humano daquela imagem e devolve com a pele que faltava." },
-        { titulo: "Direção", texto: "Casting de cinco peles, cinco idades, cinco texturas de cabelo. Retrato frontal, fundo neutro, sem estilismo de moda — o corpo é o assunto. Cada modelo segura o produto no rosto: o gesto vira parte do retrato, não pose de reclame." },
-        { titulo: "Sistema visual", texto: "Amarelo Ollie como marca-registro, sustentado por uma paleta suave de tons pastel nas roupas (verde-água, amarelo manteiga, azul leite). A embalagem em lilás e amarelo entra como cor, não como packshot. Composição em grade: retratos e produto no mesmo nível hierárquico, sem hierarquia entre pele e mercadoria." },
-        { titulo: "Tipografia e peça", texto: "Wordmark existente da marca preservado. Para a peça publicitária, tipografia serifada em rosa sobre imagem quente e vegetal — deslocando a Ollie do registro clínico para o registro afetivo." },
-        { titulo: "Slogan", texto: "Proteja cada tom. Valoriza cada história." },
+      capa: "assets/img/trabalhos/ollie-capa.jpg", capaW: 1080, capaH: 1350,
+      capaAlt: "Peça da campanha Ollie: protetor solar em bastão e embalagens amarela e lilás sobre um banco de palha, entre folhagens",
+      capa2: { src: "assets/img/trabalhos/ollie-modelos.jpg", w: 1600, h: 908, alt: "Grade da campanha Ollie: retratos das modelos segurando o protetor solar junto ao rosto, entre fotos do produto" },
+      /* Texto original do case no Readymag (página Ollie), sem alterações. */
+      resumo: "Campanha acadêmica de reposicionamento para a Ollie, aproximando proteção solar e diversidade brasileira. A proposta reúne diferentes peles, idades e texturas de cabelo em uma direção de arte inspirada na publicidade de cosméticos dos anos 1980. ‘Protege cada tom. Valoriza cada história’ traduz o conceito que orienta as peças.",
+      /* abaixo do título, na página completa: a frase original do Readymag, que abre o texto seguinte */
+      resumoPagina: "A Ollie se posiciona como uma marca consciente, mas pouco representativa.",
+      pagina: true,
+      botao: "Continuar lendo",
+      blocos: [
+        { id: "abertura", tipo: "texto", largura: "abertura", texto: "A campanha parte desse gap: uma marca vegana, brasileira, voltada para cuidado real que ainda não refletia a pluralidade de quem a consome. O trabalho foi construir uma comunicação que finalmente fizesse sentido para esse público, reconhecendo diferentes histórias, corpos e vivências." },
+        { id: "s-conceito", tipo: "secao", titulo: "Conceito" },
+        { id: "conceito", tipo: "texto", largura: "metade", texto: "Proteção, Cuidado e Beleza para Peles Brasileiras. Peles da Diversidade. Um reposicionamento: o protetor solar como gesto de reconhecimento. Proteger a pele é proteger a história de quem está dentro dela. A campanha não vende um produto — propõe um estilo de vida onde cada pele é vista, cuidada e valorizada." },
+        { id: "universo", tipo: "texto", largura: "metade", titulo: "Universo", texto: "Nem praia nem dermatologia. A Ollie vive num terceiro território brasileiro: o cuidado doméstico da propaganda de cosmético dos anos 80 — Natura primeiros anos, Monange, sabonete em revista de banca. Luz de estúdio limpa, cor sólida como fundo, sorriso sem pose, retrato frontal que lembra foto de família mais do que campanha. Uma nostalgia deslocada: a estética afetiva do passado aplicada pra corrigir o casting que essa estética nunca teve. A Ollie não vira retrô, passa a herdar o calor humano daquela imagem e devolve com a pele que faltava." },
+        { id: "s-arte", tipo: "secao", titulo: "Direção de arte" },
+        { id: "sistema", tipo: "texto", largura: "metade", titulo: "Sistema visual", texto: "Amarelo Ollie como marca-registro, sustentado por uma paleta suave de tons pastel nas roupas (verde-água, amarelo manteiga, azul leite). A embalagem em lilás e amarelo entra como cor, não como packshot. Composição em grade: retratos e produto no mesmo nível hierárquico, sem hierarquia entre pele e mercadoria." },
+        { id: "tipografia", tipo: "texto", largura: "metade", titulo: "Tipografia e peça", texto: "Wordmark existente da marca preservado. Para a peça publicitária, tipografia serifada em rosa sobre imagem quente e vegetal — deslocando a Ollie do registro clínico para o registro afetivo." },
+        { id: "s-casting", tipo: "secao", titulo: "Casting" },
+        { id: "direcao", tipo: "texto", largura: "terco", titulo: "Direção", texto: "Casting de cinco peles, cinco idades, cinco texturas de cabelo. Retrato frontal, fundo neutro, sem estilismo de moda — o corpo é o assunto. Cada modelo segura o produto no rosto: o gesto vira parte do retrato, não pose de reclame." },
+        { id: "modelos", tipo: "imagem", largura: "dois-tercos", src: "assets/img/trabalhos/ollie-modelos.jpg", w: 1600, h: 908, alt: "Grade da campanha Ollie: retratos das modelos segurando o protetor solar junto ao rosto, entre fotos do produto" },
+        { id: "s-materiais", tipo: "secao", titulo: "Peça publicitária" },
+        { id: "peca", tipo: "imagem", largura: "metade", src: "assets/img/trabalhos/ollie-capa.jpg", w: 1080, h: 1350, alt: "Peça da campanha Ollie: protetor solar em bastão e embalagens amarela e lilás sobre um banco de palha, entre folhagens" },
+        { id: "slogan", tipo: "citacao", titulo: "Slogan", texto: "Protege cada tom. Valoriza cada história.", largura: "metade" },
       ],
-      links: [],
       confirmado: true,
     },
     {
       id: "nars",
       tipo: "projeto",
+      grupo: "campanhas",
       titulo: "NARS",
-      papel: "Fashion film · TCC",
-      capa: "assets/img/trabalhos/nars-capa.jpg",
-      resumo: "Pesquisa sobre como as pessoas interpretam um fashion film pensado para a NARS.",
+      papel: "Fashion film · TCC em Publicidade e Propaganda",
+      capa: "assets/img/trabalhos/nars-capa.jpg", capaW: 1920, capaH: 1080,
+      capaAlt: "Marca NARS sobre a superfície da água de uma piscina",
+      resumo: "Projeto de fashion film desenvolvido para o meu TCC em Publicidade e Propaganda, pensado para a NARS. A proposta aproxima beleza, intimidade e cotidiano, acompanhada de uma pesquisa qualitativa sobre como o público interpreta o filme e constrói sentidos a partir de suas imagens.",
+      nota: "Projeto acadêmico, sem vínculo com a marca.",
       emBreve: true,
+      confirmado: true,
+    },
+    {
+      id: "prato-cheio",
+      tipo: "projeto",
+      grupo: "digitais",
+      titulo: "Prato Cheio, Desperdício Zero",
+      papel: "Landing page interativa · projeto acadêmico em grupo (Unilasalle)",
+      capa: "assets/img/trabalhos/prato-cheio/capa.jpg", capaW: 1448, capaH: 1086,
+      capaAlt: "Capa do projeto Prato Cheio, Desperdício Zero: frutas e verduras de feira de perto, com o símbolo creme de prato e garfo ao centro",
+      resumo: "Experiência interativa sobre desperdício de alimentos, criada em grupo para a Atividade Integradora sobre Ecologia Integral do Unilasalle. Participei da concepção e do desenvolvimento da landing page.",
+      pagina: true,
+      botao: "Ver projeto",
+      link: { url: "https://pratocheiodesperdiciozero.lovable.app/", rotulo: "Visitar site" },
+      blocos: [
+        { id: "s-contexto", tipo: "secao", titulo: "Contexto" },
+        { id: "contexto", tipo: "texto", largura: "dois-tercos", links: [{ texto: "Prato Cheio, Desperdício Zero", url: "https://pratocheiodesperdiciozero.lovable.app/" }], texto: "Prato Cheio, Desperdício Zero é uma iniciativa acadêmica de estudantes do Unilasalle, feita na Atividade Integradora sobre Ecologia Integral. O ponto de partida é a relação entre alimentação, meio ambiente e responsabilidade coletiva: o desperdício de alimentos, o consumo responsável e os impactos ambientais do que vai para o lixo." },
+        { id: "missao", tipo: "texto", largura: "dois-tercos", texto: "A pergunta que abre o site resume a proposta: quando você joga comida fora, o que mais está desperdiçando? A campanha liga o desperdício à água, ao solo, à energia e ao trabalho envolvidos na produção, sugere práticas para o dia a dia e apresenta iniciativas que ampliam o acesso à alimentação." },
+        { id: "img-abertura-cel", tipo: "imagem", largura: "celular", src: "assets/img/trabalhos/prato-cheio/celular-abertura.jpg", w: 780, h: 1247, alt: "Abertura do site no celular: título, prato de comida e o botão Participar da experiência" },
+        { id: "s-experiencia", tipo: "secao", titulo: "A experiência" },
+        { id: "proposta", tipo: "texto", largura: "dois-tercos", texto: "Em vez de só informar, a landing page pede pequenas escolhas e mostra o que vem junto com elas. A leitura acontece em etapas, cada uma com uma interação." },
+        { id: "lista", tipo: "texto", largura: "dois-tercos", titulo: "Lista da Mesa", texto: "Um questionário curto, voluntário e anônimo, com cinco itens sobre hábitos à mesa, como a frequência com que sobra comida no prato. A partir das respostas, o site propõe uma lista de ações para a rotina de quem participa." },
+        { id: "img-lista-cel", tipo: "imagem", largura: "celular-esquerda", src: "assets/img/trabalhos/prato-cheio/celular-lista-da-mesa.jpg", w: 780, h: 1526, alt: "Questionário Lista da Mesa no celular" },
+        { id: "maca", tipo: "texto", largura: "dois-tercos", titulo: "O que você não vê", texto: "Uma maçã muda de estado conforme a rolagem, de fresca a esquecida até estragar, enquanto o texto lembra a água, o solo, o trabalho, o transporte e o preparo que vão para o lixo junto com ela. Em seguida, contadores apresentam os números do relatório da ONU sobre desperdício de alimentos, com a fonte citada." },
+        { id: "img-dados", tipo: "imagem", largura: "junto", src: "assets/img/trabalhos/prato-cheio/desktop-dados.jpg", w: 1600, h: 474, alt: "Contadores com dados de desperdício de alimentos de 2022, segundo o PNUMA" },
+        { id: "img-maca-cel", tipo: "imagem", largura: "celular", src: "assets/img/trabalhos/prato-cheio/celular-maca.jpg", w: 780, h: 1307, alt: "Seção O que você não vê no celular: a maçã no estágio Esquecida" },
+        { id: "ligar", tipo: "texto", largura: "terco", titulo: "O que você quer ligar?", texto: "Duas chaves, Desperdício e Terra, trocam a mensagem da seção: uma mostra o que se perde quando a comida vai para o lixo; a outra, o que se protege quando ela é aproveitada." },
+        { id: "img-ligar", tipo: "imagem", largura: "dois-tercos", src: "assets/img/trabalhos/prato-cheio/desktop-o-que-ligar.jpg", w: 1600, h: 443, alt: "Seção O que você quer ligar?, com as chaves Desperdício e Terra" },
+        { id: "outro-lado", tipo: "texto", largura: "terco", titulo: "O outro lado da mesa", texto: "A última etapa fala de acesso à alimentação e apresenta o Sesc Mesa Brasil, que recebe alimentos ainda bons para consumo e os encaminha a instituições sociais. Em Escolha um prato, cada prato revela uma frase sobre o caminho da comida até a mesa." },
+        { id: "img-outro-lado", tipo: "imagem", largura: "dois-tercos", src: "assets/img/trabalhos/prato-cheio/desktop-outro-lado.jpg", w: 1600, h: 689, alt: "Seção O outro lado da mesa, com quatro pratos em fundos coloridos" },
+        { id: "s-participacao", tipo: "secao", titulo: "Minha participação" },
+        { id: "participacao", tipo: "texto", largura: "abertura", texto: "Fui responsável pela identidade visual e pela criação da logo, além da concepção e do desenvolvimento completo do site. Pesquisei referências visuais e de interação, organizei o conteúdo e desenvolvi a experiência de navegação, com o questionário, as animações e as adaptações para computador e celular. O projeto integra uma campanha acadêmica coletiva, cujos demais materiais foram desenvolvidos pelos outros integrantes do grupo." },
+      ],
       confirmado: true,
     },
   ],

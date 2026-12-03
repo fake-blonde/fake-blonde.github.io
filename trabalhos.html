@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/estilo.css?v=1795063549">
+  <link rel="stylesheet" href="assets/css/estilo.css">
 </head>
 <body data-pagina="trabalhos">
   <div class="fichario interna">
@@ -28,8 +28,18 @@
       <header class="cabeca">
         <div>
           <h1>Trabalhos</h1>
-          <p class="sub">Social media, conteúdo e direção de arte. O acervo completo entra aos poucos.</p>
+          <p class="sub" data-editavel="trabalhos.sub">Social media, campanhas, audiovisual e experiências digitais.</p>
         </div>
+        <nav class="indice-folha" aria-label="Seções desta página">
+          <svg class="indice-clipe" viewBox="0 0 22 52" aria-hidden="true"><path d="M7 14 V40 a4 4 0 0 0 8 0 V8 a6 6 0 0 0 -12 0 V42 a8 8 0 0 0 16 0 V16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <div class="indice-papel">
+            <ol>
+              <li><a href="#grupo-social"><span data-editavel="trabalhos.indice.social">Social media</span></a></li>
+              <li><a href="#grupo-campanhas"><span data-editavel="trabalhos.indice.campanhas">Campanhas &amp; audiovisual</span></a></li>
+              <li><a href="#grupo-digitais"><span data-editavel="trabalhos.indice.digitais">Sites &amp; experiências digitais</span></a></li>
+            </ol>
+          </div>
+        </nav>
       </header>
       <div class="projetos" id="projetos"></div>
     </main>
@@ -42,9 +52,9 @@
     <button type="button" class="seta ant" aria-label="Anterior">←</button>
     <button type="button" class="seta prox" aria-label="Próxima">→</button>
   </dialog>
-  <script src="assets/js/conteudo.js?v=1795063549"></script>
-  <script src="assets/js/ajustes.js?v=1795063549"></script>
-  <script src="assets/js/paginas.js?v=1795063549"></script>
+  <script src="assets/js/conteudo.js"></script>
+  <script src="assets/js/ajustes.js"></script>
+  <script src="assets/js/paginas.js"></script>
   <script>
     if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
       fetch("/__editor/ping").then(function (r) { if (r.ok) { var s = document.createElement("script"); s.src = "/__editor/editor.js"; document.body.appendChild(s); } }).catch(function () {});

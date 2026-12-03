@@ -896,3 +896,266 @@ a { color: inherit; }
 .galeria.previa-celular:not(.livre) { display: flex; flex-direction: column; gap: 18px; }
 .galeria.previa-celular:not(.livre) .linha { flex-direction: column; }
 .galeria.previa-celular:not(.livre) figure { width: 100% !important; margin-top: 0 !important; }
+
+/* ===================== v9 · Trabalhos em grupos, cards de projeto e páginas completas ===================== */
+.grupo-trabalhos { display: flex; flex-direction: column; gap: var(--e7); }
+.grupo-trabalhos + .grupo-trabalhos { margin-top: var(--e6); padding-top: var(--e7); border-top: 1px solid var(--linha); }
+.titulo-grupo { font: 500 13px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); margin: 0; display: flex; align-items: center; gap: var(--e3); }
+
+.grupo-trabalhos .projeto.social .topo { margin-top: calc(-1 * var(--e3)); }
+
+/* molduras na proporção original da imagem (--ar), sem corte; a prévia pode mudar o formato */
+.card-projeto .quadro-int, .pagina-projeto .quadro-int { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, 4 / 3); overflow: hidden; }
+.card-projeto .quadro-int img, .pagina-projeto .quadro-int img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* card: capa grande à esquerda; título, resumo e imagem de apoio à direita, com as bases alinhadas */
+.card-projeto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--e6) var(--e7); align-items: center; }
+.card-projeto.com-apoio { align-items: end; }
+.card-projeto .cp-capa { position: relative; justify-self: start; width: calc(100% * var(--tam, 1)); max-width: 100%; background: #fff; padding: 10px; box-shadow: 0 12px 24px -16px rgba(40,25,10,.55); }
+.card-projeto .cp-capa-link { display: block; }
+.card-projeto .cp-texto { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; align-self: stretch; justify-content: center; }
+.card-projeto.com-apoio .cp-texto { justify-content: flex-start; }
+.card-projeto .papel { font: 12.5px/1.4 var(--mono); color: var(--tinta-3); margin: 0 0 10px; }
+.card-projeto h3 { font: 400 clamp(30px, 3.4vw, 44px)/1.05 var(--serifa); margin: 0 0 var(--e4); }
+.card-projeto .resumo { margin: 0 0 var(--e4); color: var(--tinta-2); max-width: 52ch; font: 400 19px/1.5 var(--serifa); }
+.card-projeto .nota { margin: 0 0 var(--e4); font: 12.5px/1.5 var(--mono); color: var(--tinta-3); }
+.card-projeto .cp-apoio { margin-top: auto !important; padding-top: var(--e5); width: calc(100% * var(--tam, 1)); max-width: 100%; }
+.card-projeto .cp-apoio .ampliar-case, .pagina-projeto .ampliar-case { all: unset; display: block; width: 100%; box-sizing: border-box; cursor: zoom-in; background: #fff; padding: 6px; box-shadow: 0 10px 20px -14px rgba(40,25,10,.5); }
+.card-projeto .ampliar-case:focus-visible, .pagina-projeto .ampliar-case:focus-visible { outline: 2px solid var(--rosa); outline-offset: 3px; }
+.card-projeto.em-breve .cp-capa img { filter: saturate(.9); }
+
+.botao-projeto, .botao-voltar {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px;
+  border: 1.5px solid var(--tinta); color: var(--tinta); background: var(--papel); text-decoration: none;
+  font: 500 14px/1 var(--mono); letter-spacing: .02em; transition: background .2s var(--ease), color .2s var(--ease);
+}
+.botao-projeto:hover, .botao-projeto:focus-visible { background: var(--tinta); color: var(--papel); }
+.botao-voltar { border-color: var(--linha); color: var(--tinta-2); }
+.botao-voltar:hover, .botao-voltar:focus-visible { border-color: var(--tinta); color: var(--tinta); }
+
+/* página completa */
+.pagina-projeto { display: flex; flex-direction: column; gap: var(--e7); }
+.pp-cabeca { border-bottom: 1px solid var(--linha); padding-bottom: var(--e6); }
+.pp-cabeca .papel { font: 12.5px/1.4 var(--mono); color: var(--tinta-3); margin: 0 0 var(--e3); }
+.pp-cabeca h1 { font: 400 clamp(40px, 6vw, 76px)/1 var(--serifa); margin: 0 0 var(--e5); letter-spacing: -.01em; }
+.pp-resumo { font: 400 clamp(20px, 2vw, 24px)/1.45 var(--serifa); color: var(--tinta-2); max-width: 40ch; margin: 0; }
+.pp-acoes { margin: var(--e5) 0 0; }
+.pp-blocos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e6) var(--e6); align-items: start; }
+.pp-secao { grid-column: 1 / -1; margin: var(--e5) 0 calc(-1 * var(--e3)); font: 500 13px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); display: flex; align-items: center; gap: var(--e3); }
+
+
+.pp-texto h3 { font: 400 28px/1.15 var(--serifa); margin: 0 0 var(--e3); }
+.pp-texto p { margin: 0; font-size: 17px; line-height: 1.7; }
+.pp-img { margin: 0; width: calc(100% * var(--tam, 1)); max-width: 100%; justify-self: center; }
+.pp-img.larg-cheia { grid-column: 1 / -1; }
+.pp-img.larg-metade { grid-column: span 3; }
+.pp-img.larg-terco, .pp-img.larg-celular { grid-column: span 2; }
+.pp-img.larg-celular .ampliar-case { border-radius: 22px; padding: 8px; background: #1f1b18; }
+.pp-img.larg-celular .quadro-int { border-radius: 15px; }
+.pp-img figcaption { margin-top: var(--e2); font: 12.5px/1.5 var(--mono); color: var(--tinta-3); }
+.pp-capa { grid-column: auto; }
+.pp-citacao { align-self: center; margin: 0; padding: var(--e5) 0 var(--e5) var(--e5); border-left: 2px solid var(--rosa); }
+.pp-citacao .rotulo { font: 500 12.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--tinta-3); margin: 0 0 var(--e3); }
+.pp-citacao p:last-child { font: 400 clamp(26px, 3vw, 38px)/1.2 var(--serifa); margin: 0; }
+.pp-fim { display: flex; flex-wrap: wrap; gap: var(--e3); justify-content: space-between; align-items: center; border-top: 1px solid var(--linha); padding-top: var(--e5); }
+
+@media (max-width: 900px) {
+  /* celular: sequência de leitura — título, capa, resumo, imagem de apoio, botão */
+  .card-projeto, .card-projeto.com-apoio { display: flex; flex-direction: column; align-items: stretch; gap: var(--e4); }
+  .card-projeto .cp-texto { display: contents; }
+  .card-projeto .papel { order: 1; margin: 0; }
+  .card-projeto h3 { order: 2; margin: 0; }
+  .card-projeto .cp-capa { order: 3; justify-self: auto; align-self: center; width: min(100%, calc(100% * var(--tam, 1))); }
+  .card-projeto .resumo { order: 4; margin: 0; font-size: 18px; }
+  .card-projeto .nota { order: 5; margin: 0; }
+  .card-projeto .cp-apoio { order: 6; padding-top: 0; margin-top: 0 !important; }
+  .card-projeto .botao-projeto { order: 7; align-self: flex-start; }
+  .card-projeto.com-apoio .cp-capa { width: min(86%, calc(100% * var(--tam, 1))); }
+  .pp-blocos { grid-template-columns: minmax(0, 1fr); gap: var(--e5); }
+  .pp-texto, .pp-img.larg-cheia, .pp-img.larg-metade, .pp-img.larg-terco, .pp-citacao { grid-column: 1 / -1; }
+  .pp-img.larg-celular { grid-column: 1 / -1; width: min(72%, 300px); }
+  .pp-img.larg-metade { width: min(100%, 460px); }
+  .pp-secao { margin-top: var(--e4); }
+  .pp-texto p { font-size: 16.5px; }
+  .pp-citacao { padding: var(--e4) 0 var(--e4) var(--e4); }
+  .pp-fim { flex-direction: column; align-items: flex-start; }
+}
+.card-projeto, .grupo-trabalhos .projeto.social { scroll-margin-top: 32px; }
+
+/* ===================== v10 · asterisco à caneta e diagramação das páginas de projeto ===================== */
+/* asterisco rosa desenhado à mão (SVG em máscara, pinta com a cor do tema) */
+.titulo-grupo::before, .pp-secao::before {
+  content: ""; flex: none; width: 17px; height: 17px; background: var(--rosa);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round'%3E%3Cpath d='M12.4 3.1c-.3 5.6-.5 11.6-.9 17.6'/%3E%3Cpath d='M4.3 7.6c4.9 2.4 10 5.6 15.4 9'/%3E%3Cpath d='M19.4 7.2c-4.6 2.9-9.6 6.1-14.7 9.5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round'%3E%3Cpath d='M12.4 3.1c-.3 5.6-.5 11.6-.9 17.6'/%3E%3Cpath d='M4.3 7.6c4.9 2.4 10 5.6 15.4 9'/%3E%3Cpath d='M19.4 7.2c-4.6 2.9-9.6 6.1-14.7 9.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(-8deg) translateY(-1px);
+}
+.titulo-grupo, .pp-secao { gap: 12px; }
+
+/* grade de 6 colunas: texto perto do material que explica; telas de celular ocupam duas linhas ao lado do texto */
+.pp-blocos { column-gap: var(--e7); row-gap: var(--e6); }
+.pp-texto.larg-abertura { grid-column: 1 / span 5; }
+.pp-texto.larg-abertura p { font: 400 clamp(20px, 1.8vw, 23px)/1.55 var(--serifa); color: var(--tinta); }
+.pp-texto.larg-cheia { grid-column: 1 / -1; columns: 2; column-gap: var(--e7); }
+.pp-texto.larg-dois-tercos, .pp-img.larg-dois-tercos { grid-column: span 4; }
+.pp-texto.larg-metade, .pp-citacao.larg-metade { grid-column: span 3; }
+.pp-texto.larg-terco, .pp-citacao.larg-terco { grid-column: span 2; }
+.pp-citacao.larg-dois-tercos { grid-column: span 4; }
+.pp-texto.larg-terco p { font-size: 16px; line-height: 1.65; }
+.pp-texto.larg-terco, .pp-texto.larg-metade { align-self: start; }
+.pp-img.larg-celular { align-self: start; width: min(100%, calc(100% * var(--tam, 1))); }
+.pp-pilha { grid-column: span 4; display: flex; flex-direction: column; gap: var(--e6); }
+.pp-pilha > .pp-texto { grid-column: auto; }
+.pp-texto.larg-destaque { grid-column: span 3; }
+.pp-texto.larg-destaque p { font: 400 clamp(19px, 1.6vw, 21px)/1.55 var(--serifa); color: var(--tinta); }
+.pp-img.larg-dois-tercos { align-self: start; }
+.pp-capa { margin-bottom: calc(-1 * var(--e3)); }
+
+@media (max-width: 900px) {
+  .pp-blocos { column-gap: 0; }
+  .pp-pilha, .pp-texto.larg-destaque { grid-column: 1 / -1; }
+  .pp-texto.larg-abertura, .pp-texto.larg-cheia, .pp-texto.larg-dois-tercos, .pp-texto.larg-metade, .pp-texto.larg-terco,
+  .pp-img.larg-dois-tercos, .pp-citacao.larg-metade, .pp-citacao.larg-terco, .pp-citacao.larg-dois-tercos { grid-column: 1 / -1; }
+  .pp-texto.larg-cheia { columns: 1; }
+  .pp-texto.larg-abertura p { font-size: 19px; }
+  .pp-img.larg-celular { justify-self: center; }
+}
+
+/* ===================== v11 · pares celular + texto e índice de Trabalhos ===================== */
+/* par: textos (e imagem "junto") de um lado, tela de celular do outro */
+.pp-par { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: var(--e7); align-items: start; }
+.pp-par.cel-esq { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.pp-par.cel-esq > .pp-img { order: -1; }
+.pp-par.com-imagem { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); align-items: end; }
+.pp-par > .pp-pilha { grid-column: auto; }
+.pp-par > .pp-img { grid-column: auto; justify-self: stretch; }
+.pp-pilha > .pp-img { width: calc(100% * var(--tam, 1)); max-width: 100%; justify-self: auto; }
+.pp-par.cel-esq > .pp-pilha { align-self: center; }
+
+/* folha de índice presa por um clipe rosa */
+.cabeca { position: relative; }
+.indice-folha {
+  align-self: flex-start; position: relative; margin: 4px 6px 0 auto; width: 252px;
+  filter: drop-shadow(0 8px 10px rgba(40,25,10,.16)) drop-shadow(0 1px 1px rgba(40,25,10,.12));
+  transform: rotate(1.6deg);
+}
+@property --dobra { syntax: "<length>"; inherits: true; initial-value: 16px; }
+.indice-papel {
+  --dobra: 16px;
+  position: relative; padding: 22px 18px 18px 20px;
+  background: #fffaf1 var(--textura);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--dobra)), calc(100% - var(--dobra)) 100%, 0 100%);
+  transform-origin: 20% 0;
+  transition: transform .35s var(--ease), --dobra .35s var(--ease);
+}
+.indice-papel::after { /* a pontinha dobrada */
+  content: ""; position: absolute; right: 0; bottom: 0; width: var(--dobra); height: var(--dobra);
+  background: linear-gradient(315deg, transparent 50%, #eadfca 50%, #f3ead8 100%);
+  box-shadow: -1px -1px 2px rgba(40,25,10,.08);
+}
+.indice-folha:hover .indice-papel, .indice-folha:focus-within .indice-papel { --dobra: 24px; transform: rotate(-1.2deg) translateY(-2px); }
+.indice-clipe { position: absolute; z-index: 2; left: 24px; top: -16px; width: 16px; height: 40px; color: var(--rosa); filter: drop-shadow(0 1px 0 rgba(120,30,70,.25)); }
+.indice-folha ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.indice-folha a {
+  display: flex; align-items: baseline; gap: 8px; padding: 5px 2px; min-height: 32px;
+  font: italic 400 16.5px/1.25 var(--serifa); color: var(--tinta); text-decoration: none; white-space: nowrap;
+  border-bottom: 1px dashed transparent;
+}
+.indice-folha li + li a { border-top: 1px solid #efe5d3; }
+.indice-folha a::before { content: "→"; font: 400 12px/1 var(--mono); color: var(--rosa); transform: translateY(-1px); }
+.indice-folha a:hover { color: #b0306f; }
+.indice-folha a:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; border-radius: 3px; }
+.grupo-trabalhos { scroll-margin-top: 40px; }
+.grupo-trabalhos:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .indice-papel { transition: none; }
+  .indice-folha:hover .indice-papel, .indice-folha:focus-within .indice-papel { transform: none; --dobra: 16px; }
+}
+
+@media (max-width: 900px) {
+  .pp-par, .pp-par.cel-esq, .pp-par.com-imagem { display: flex; flex-direction: column; gap: var(--e5); }
+  .pp-par.cel-esq > .pp-img { order: 0; }
+  .pp-par > .pp-img.larg-celular { align-self: center; width: min(72%, 300px); }
+  .pp-pilha > .pp-img { width: 100%; }
+  .indice-folha { order: 2; margin: var(--e4) 0 0 10px; width: min(262px, 92%); transform: rotate(1deg); }
+  .grupo-trabalhos { scroll-margin-top: 84px; } /* abaixo das abas fixas no topo */
+}
+
+/* ===================== v12 · ajustes finais: bilhete, ritmo, card da Ollie e hierarquia das páginas ===================== */
+/* bilhete de índice um pouco mais alto (folha e clipe juntos) */
+.indice-folha { margin-top: -30px; }
+
+/* mais ar entre os projetos de um grupo */
+.grupo-trabalhos { gap: calc(var(--e7) + var(--e4)); }
+
+/* card com imagem de apoio: texto começa no topo da imagem; a base da imagem de apoio fecha na base da capa */
+.card-projeto.com-apoio { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; }
+.card-projeto.com-apoio .cp-capa { align-self: start; }
+.card-projeto.com-apoio .cp-texto { align-self: stretch; padding-top: 9px; }
+.card-projeto.com-apoio .cp-apoio { padding-top: var(--e5); }
+.card-projeto h3, .pp-cabeca h1, .pp-texto h3 { text-wrap: balance; }
+
+/* hierarquia das páginas de projeto
+   título · introdução (um único nível de destaque) · rótulo de seção · subtítulo · parágrafo · citação */
+.pp-cabeca h1 { margin-bottom: var(--e4); }
+.pp-resumo,
+.pp-texto.larg-abertura p,
+.pp-texto.larg-destaque p { font: 400 clamp(19px, 1.7vw, 22px)/1.5 var(--serifa); color: var(--tinta); max-width: 40ch; }
+.pp-texto.larg-abertura p { max-width: 52ch; }
+.pp-secao { margin: var(--e5) 0 calc(-1 * var(--e4)); }
+.pp-texto h3 { font: 400 26px/1.2 var(--serifa); letter-spacing: -.005em; margin: 0 0 10px; }
+.pp-texto p, .pp-texto.larg-terco p { font: 400 17px/1.7 var(--texto); color: var(--tinta); text-wrap: pretty; }
+.pp-citacao { border-left-width: 1px; padding-left: var(--e5); }
+.pp-citacao .rotulo { font: 500 12.5px/1.3 var(--mono); letter-spacing: .14em; color: var(--tinta-3); margin-bottom: var(--e3); }
+.pp-citacao p:last-child { font: 400 clamp(26px, 2.6vw, 34px)/1.2 var(--serifa); text-wrap: balance; }
+
+/* celular à esquerda: título e texto começam no alto, junto do celular */
+.pp-par.cel-esq > .pp-pilha { align-self: start; padding-top: var(--e2); }
+
+/* link dentro do texto, no rosa dos asteriscos */
+.link-texto {
+  color: var(--rosa); font: inherit; text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--rosa) 45%, transparent);
+  transition: text-decoration-color .2s var(--ease);
+}
+.link-texto:hover { text-decoration-color: var(--rosa); text-decoration-thickness: 2px; }
+.link-texto:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; border-radius: 2px; text-decoration-color: var(--rosa); }
+
+@media (max-width: 900px) {
+  .indice-folha { margin-top: var(--e4); }
+  .card-projeto.com-apoio .cp-texto { padding-top: 0; }
+  .card-projeto.com-apoio .cp-apoio { padding-top: 0; }
+  .pp-texto p, .pp-texto.larg-terco p { font-size: 16.5px; }
+  .pp-resumo, .pp-texto.larg-abertura p, .pp-texto.larg-destaque p { font-size: 19px; }
+  .pp-texto h3 { font-size: 24px; }
+  .pp-par.cel-esq > .pp-pilha { padding-top: 0; }
+}
+.pp-par + .pp-par { margin-top: var(--e5); }
+@media (max-width: 900px) { .pp-par + .pp-par { margin-top: var(--e3); } }
+/* telas intermediárias: o resumo do card fica um pouco mais compacto para caber ao lado da capa */
+@media (min-width: 901px) and (max-width: 1220px) {
+  .card-projeto.com-apoio .resumo { font-size: 17px; line-height: 1.45; margin-bottom: var(--e3); }
+  .card-projeto.com-apoio h3 { margin-bottom: var(--e3); }
+  .card-projeto.com-apoio .cp-apoio { padding-top: var(--e4); }
+}
+
+/* ---------- v13: diagramação manual das páginas de projeto (AJUSTES.layout) ---------- */
+.pp-blocos.lay { display: block; }
+.lay-faixa { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; min-width: 0; }
+.lay-col { display: flex; flex-direction: column; min-width: 0; }
+.lay-col > *, .lay-cel > *, .lay-item > * { grid-column: auto; margin: 0; max-width: 100%; }
+.lay-col > .pp-img { width: calc(100% * var(--tam, 1)); align-self: center; }
+.lay-cel > .pp-img { align-self: center; }
+.lay-col > .pp-citacao { align-self: stretch; }
+.lay-faixa .pp-secao { margin: 0; }
+.lay-cel > .pp-secao { margin: var(--e5) 0 calc(-1 * var(--e4)); }
+.lay-livre { position: relative; display: block; container-type: inline-size; min-height: 40px; }
+.lay-item { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100cqw + var(--pt, 0px)); width: calc(var(--w) * 100%); }
+.lay-item > * { width: 100% !important; }
+.pp-blocos.lay-cel { display: flex; flex-direction: column; gap: var(--e5); }
+.lay-cel > .pp-img.larg-celular { width: min(72%, 300px); align-self: center; }
+.lay-cel > .pp-texto.larg-cheia { columns: 1; }
+.lay-oculto { display: none !important; }
+.pp-legenda { margin: 0; font: 400 12.5px/1.5 var(--mono); color: var(--tinta-3); }
+.pp-link { margin: 0; font: 400 17px/1.6 var(--texto); }

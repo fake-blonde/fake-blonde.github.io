@@ -286,12 +286,15 @@
   }
 
   /* ---------- Trabalhos ---------- */
-  // peças do case, com as mudanças da prévia (AJ.midias substitui a lista inteira do case)
-  // ordem dos blocos de clientes (índices originais); a chave de cada cliente (case:N) não muda
+  // Clientes: cada um tem um id fixo; as mídias editadas ficam em AJ.midias["case:<id>"].
+  // Internamente as vitrines usam o índice do cliente na lista (ci).
+  const socialBase = () => P.trabalhos.find((t) => t.cases);
+  const chaveCase = window.chaveCase = (ci) => `case:${((socialBase() || {}).cases || [])[ci]?.id ?? ci}`;
   const ordemClientes = window.ordemClientes = (n) => {
-    const o = (AJ().ordem && AJ().ordem.clientes) || [];
+    const cases = (socialBase() || {}).cases || [];
+    const o = ((AJ().ordem && AJ().ordem.clientes) || []).map((id) => cases.findIndex((c) => c.id === id)).filter((i) => i >= 0 && i < n);
     const base = Array.from({ length: n }, (_, i) => i);
-    return o.filter((i) => base.includes(i)).concat(base.filter((i) => !o.includes(i)));
+    return o.concat(base.filter((i) => !o.includes(i)));
   };
   window.reordenarClientes = () => {
     const secoes = [...document.querySelectorAll(".case[data-case]")];
@@ -300,11 +303,44 @@
     ordemClientes(secoes.length).forEach((ci) => pai.appendChild(document.querySelector(`.case[data-case="${ci}"]`)));
   };
   window.pecasDoCase = (ci) => {
-    const soc = P.trabalhos.find((t) => t.cases);
-    const m = AJ().midias && AJ().midias[`case:${ci}`];
+    const soc = socialBase();
+    const m = AJ().midias && AJ().midias[chaveCase(ci)];
     return m || (soc ? soc.cases[ci].pecas : []);
   };
   const capaDaPeca = (p) => p.capa || (p.tipo === "carrossel" ? (p.slides || [])[0] : p.src) || "";
+
+  // Projetos: base de conteudo.js + o que a prévia salvou (AJ.projetos[id] substitui campos;
+  // projetos novos têm novo: true). A ordem fica em AJ.ordem.projetos.
+  const projetosTodos = window.projetosTrabalhos = (todos) => {
+    const ov = AJ().projetos || {};
+    let lista = P.trabalhos.map((t) => (ov[t.id] ? Object.assign({}, t, ov[t.id]) : t));
+    Object.values(ov).forEach((o) => { if (o && o.novo && !lista.some((t) => t.id === o.id)) lista.push(Object.assign({ tipo: "projeto", confirmado: true }, o)); });
+    lista = lista.filter((t) => !t.removido);
+    lista = ordena(lista, "projetos", (t) => t.id);
+    return todos ? lista : lista.filter(vis);
+  };
+  const temPagina = (t) => t.tipo === "projeto" && !t.emBreve && !!t.pagina;
+  const srcDe = (chave, orig) => (AJ().capas && AJ().capas[chave]) || orig;
+  const linkProjeto = (t) => `projeto.html?p=${encodeURIComponent(t.id)}`;
+  // o texto base vai no HTML; o texto editado entra por aplicarAjustesDOM (assim "voltar ao original" funciona)
+  const textoDe = (chave, orig) => esc(orig);
+  const proporcao = (w, h) => (w && h ? `--ar:${w} / ${h}` : "");
+
+  // imagem editável: moldura na proporção original; troca, tamanho, formato, zoom e posição pela prévia
+  const imagemEditavel = (chave, im, cls, ampliar) => `
+    <figure class="${cls}" data-tamanho data-controles="tam" style="margin:0">
+      ${ampliar ? `<button type="button" class="ampliar-case" aria-label="Ampliar: ${esc(im.alt)}">` : ""}
+        <span class="quadro-int" style="${proporcao(im.w, im.h)}"><img src="${esc(srcDe(chave, im.src))}" alt="${esc(im.alt || "")}"${im.w ? ` width="${im.w}" height="${im.h}"` : ""} loading="lazy" data-capa="${esc(im.src)}" data-capa-chave="${chave}" data-enquadrar="${chave}"></span>
+      ${ampliar ? "</button>" : ""}
+      ${im.legenda != null ? `<figcaption data-editavel="${chave}.legenda">${esc(im.legenda)}</figcaption>` : ""}
+    </figure>`;
+
+  const ligarAmpliar = (raiz) => raiz.querySelectorAll(".ampliar-case").forEach((b) => b.addEventListener("click", () => {
+    if (document.body.classList.contains("ed-ativo") || !window.abrirVisualizador) return;
+    const todas = [...raiz.querySelectorAll(".ampliar-case img")];
+    const itens = todas.map((img) => ({ tipo: "imagem", src: img.getAttribute("src"), alt: img.alt, legenda: img.alt }));
+    window.abrirVisualizador(itens, todas.indexOf(b.querySelector("img")), b);
+  }));
 
   if (pagina === "trabalhos") {
     const iconeTipo = (p) =>
@@ -313,17 +349,16 @@
     const rotulo = (p) => (p.tipo === "video" ? "Assistir" : p.tipo === "carrossel" ? `Abrir carrossel (${(p.slides || []).length} páginas)` : "Ampliar");
 
     const social = (t) => `
-      <article class="projeto social" id="${t.id}">
+      <article class="projeto social" id="${t.id}" data-projeto="${esc(t.id)}">
         <div class="topo">
           <div class="mosaico pilha" role="group" aria-label="Capas em destaque: toque para girar">${t.mosaico.map((s, i) => `<button type="button" class="pilha-item" data-pos="${[0, 1, 2][i]}" aria-label="Capa ${i + 1}"><span class="pilha-foto"><img src="${esc(s)}" alt="" data-capa="${esc(s)}" data-capa-chave="trabalhos.pilha.${i + 1}" data-enquadrar="trabalhos.pilha.${i + 1}"></span></button>`).join("")}</div>
           <div>
             <p class="papel">${esc(t.papel)}${carimbo(t)}</p>
-            <h2>${esc(t.titulo)}</h2>
             <div class="intro">${t.texto.map((p, i) => `<p data-editavel="trabalhos.social.${i}">${esc(p)}</p>`).join("")}</div>
           </div>
         </div>
         ${ordemClientes(t.cases.length).map((ci) => [t.cases[ci], ci]).map(([c, ci]) => `
-          <section class="case" aria-labelledby="case-${ci}" data-case="${ci}">
+          <section class="case" aria-labelledby="case-${ci}" data-case="${ci}" data-cliente="${esc(c.id)}">
             <header>
               <div>
                 <h3 id="case-${ci}">${esc(c.cliente)}</h3>
@@ -338,52 +373,40 @@
           </section>`).join("")}
       </article>`;
 
-    const projeto = (t) => {
-      const links = (t.links || []).filter((l) => l.confirmado !== false || window.RASCUNHO);
+    // card da seleção: capa grande à esquerda; título, resumo, botão e imagem de apoio à direita
+    const card = (t) => {
       const k = `trabalhos.${t.id}`;
-      const temDetalhe = !t.emBreve && ((t.texto && t.texto.length) || (t.secoes && t.secoes.length) || (t.intro && t.intro.length));
-      const imagemCase = (im) => `
-        <figure class="imagem-case" data-tamanho data-controles="tam" style="margin:0">
-          <button type="button" class="ampliar-case" data-src="${esc(im.src)}" aria-label="Ampliar: ${esc(im.alt)}">
-            <span class="quadro-int"><img src="${esc(capaDe(im.src))}" alt="${esc(im.alt)}"${im.w ? ` width="${im.w}" height="${im.h}"` : ""} loading="lazy" data-capa="${esc(im.src)}" data-capa-chave="${k}.imagem" data-enquadrar="${k}.imagem"></span>
-          </button>
-        </figure>`;
-      const secoes = (t.secoes || []).map((sec, n) => `
-          <section class="secao-case">
-            <h3 data-editavel="${k}.sec.${n}.titulo">${esc(sec.titulo)}</h3>
-            <p data-editavel="${k}.sec.${n}.texto">${esc(sec.texto)}</p>
-          </section>
-          ${t.imagem && t.imagem.depoisDe === sec.titulo ? imagemCase(t.imagem) : ""}`).join("");
-      const detalhe = temDetalhe ? `<div class="aberto" id="aberto-${t.id}" hidden>
-            ${(t.intro || []).map((x, n) => `<p data-editavel="${k}.intro.${n}">${esc(x)}</p>`).join("")}
-            ${(t.texto || []).map((x, n) => `<p data-editavel="${k}.texto.${n}">${esc(x)}</p>`).join("")}
-            ${t.imagem && !t.imagem.depoisDe ? imagemCase(t.imagem) : ""}
-            ${secoes}
-          </div>` : "";
+      const pag = temPagina(t);
+      const capa = `<span class="quadro-int" style="${proporcao(t.capaW, t.capaH)}"><img src="${esc(srcDe(`capa.${t.id}`, t.capa))}" alt="${esc(t.capaAlt || `Capa do projeto ${t.titulo}`)}"${t.capaW ? ` width="${t.capaW}" height="${t.capaH}"` : ""} loading="lazy" data-capa="${esc(t.capa)}" data-capa-chave="capa.${t.id}" data-enquadrar="capa.${t.id}"></span>`;
       return `
-      <article class="projeto${t.emBreve ? " em-breve" : ""}" id="${t.id}">
-        <div class="topo">
-          <div class="capa${t.capaFormato === "retrato" ? " retrato" : ""}" data-tamanho data-controles="tam">
-            <span class="quadro-int"><img src="${esc(capaDe(t.capa))}" alt="Capa do projeto ${esc(t.titulo)}" loading="lazy" data-capa="${esc(t.capa)}" data-capa-chave="capa.${t.id}" data-enquadrar="capa.${t.id}"></span>
-            ${t.emBreve ? '<span class="selo-breve">Em breve</span>' : ""}
-          </div>
-          <div>
-            <p class="papel"><span data-editavel="${k}.papel">${esc(t.papel)}</span>${carimbo(t)}</p>
-            <div class="titulo-linha">
-              <h2 data-editavel="${k}.titulo">${esc(t.titulo)}</h2>
-              ${temDetalhe ? `<button type="button" class="abrir-projeto" aria-expanded="false" aria-controls="aberto-${t.id}" aria-label="Abrir o projeto ${esc(t.titulo)}">+</button>` : ""}
-            </div>
-            <p class="resumo" data-editavel="${k}.resumo">${esc(t.resumo)}</p>
-            ${detalhe}
-            ${links.length ? `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.rotulo)} ↗</a></li>`).join("")}</ul>` : ""}
-          </div>
+      <article class="card-projeto${t.emBreve ? " em-breve" : ""}${t.capa2 ? " com-apoio" : ""}" id="${esc(t.id)}" data-projeto="${esc(t.id)}">
+        <div class="cp-capa" data-tamanho data-controles="tam">
+          ${pag ? `<a href="${linkProjeto(t)}" class="cp-capa-link" tabindex="-1" aria-hidden="true">${capa}</a>` : capa}
+          ${t.emBreve ? '<span class="selo-breve">Em breve</span>' : ""}
         </div>
-        ${t.galeria && t.galeria.length ? `<div class="galeria-projeto" id="galeria-${t.id}">${t.galeria.map((g, n) => `<figure style="margin:0" class="${n === 0 ? "destaque" : ""}"><img src="${esc(g)}" alt="" loading="lazy"></figure>`).join("")}</div>` : ""}
+        <div class="cp-texto">
+          <p class="papel"><span data-editavel="${k}.papel">${textoDe(`${k}.papel`, t.papel)}</span>${carimbo(t)}</p>
+          <h3 data-editavel="${k}.titulo">${textoDe(`${k}.titulo`, t.titulo)}</h3>
+          <p class="resumo" data-editavel="${k}.resumo">${textoDe(`${k}.resumo`, t.resumo)}</p>
+          ${t.nota ? `<p class="nota" data-editavel="${k}.nota">${textoDe(`${k}.nota`, t.nota)}</p>` : ""}
+          ${pag ? `<a class="botao-projeto" href="${linkProjeto(t)}"><span data-editavel="${k}.botao">${textoDe(`${k}.botao`, t.botao || "Ver projeto completo")}</span> <span aria-hidden="true">→</span></a>` : ""}
+          ${t.capa2 ? imagemEditavel(`capa2.${t.id}`, t.capa2, "cp-apoio", true) : ""}
+        </div>
       </article>`;
     };
 
-    const lista = P.trabalhos.filter(vis);
-    document.getElementById("projetos").innerHTML = lista.map((t) => (t.tipo === "social" ? social(t) : projeto(t))).join("");
+    window.renderTrabalhos = () => {
+    const lista = projetosTodos();
+    const grupos = P.gruposTrabalhos || [{ id: "", titulo: "" }];
+    document.getElementById("projetos").innerHTML = grupos.map((g) => {
+      const itens = lista.filter((t) => (t.grupo || "") === g.id);
+      if (!itens.length) return "";
+      return `
+      <section class="grupo-trabalhos" id="grupo-${g.id}" data-grupo="${g.id}" aria-labelledby="titulo-grupo-${g.id}">
+        <h2 class="titulo-grupo" id="titulo-grupo-${g.id}" data-editavel="trabalhos.grupo.${g.id}">${esc(g.titulo)}</h2>
+        ${itens.map((t) => (t.tipo === "social" ? social(t) : card(t))).join("")}
+      </section>`;
+    }).join("");
 
     // vitrine de cada cliente: redesenha na hora quando a prévia muda as mídias
     window.renderVitrine = (ci) => {
@@ -415,7 +438,7 @@
         const b = e.target.closest("button[data-i]");
         if (!b || !window.abrirVisualizador || document.body.classList.contains("ed-ativo")) return;
         const p = window.pecasDoCase(ci)[Number(b.dataset.i)];
-        const cliente = P.trabalhos.find((t) => t.cases).cases[ci].cliente;
+        const cliente = socialBase().cases[ci].cliente;
         const legenda = `${cliente} · ${p.alt}`;
         const itens = p.tipo === "carrossel"
           ? (p.slides || []).map((s, k) => ({ tipo: "imagem", src: s, alt: `${p.alt}, página ${k + 1}`, legenda }))
@@ -432,7 +455,6 @@
         const itens = [...pilha.querySelectorAll(".pilha-item")];
         const frente = itens.find((x) => x.dataset.pos === "1");
         if (item === frente) {
-          // avança: a da direita vem para a frente, a da frente vai para a esquerda, a da esquerda para a direita
           const prox = { 0: "2", 1: "0", 2: "1" };
           itens.forEach((x) => { x.dataset.pos = prox[x.dataset.pos]; });
         } else {
@@ -443,23 +465,274 @@
       });
     });
 
-    document.querySelectorAll(".ampliar-case").forEach((b) => b.addEventListener("click", () => {
-      if (document.body.classList.contains("ed-ativo") || !window.abrirVisualizador) return;
-      const img = b.querySelector("img");
-      window.abrirVisualizador([{ tipo: "imagem", src: img.getAttribute("src"), alt: img.alt, legenda: img.alt }], 0, b);
-    }));
+    document.querySelectorAll(".card-projeto").forEach(ligarAmpliar);
+    if (window.aplicarAjustesDOM) window.aplicarAjustesDOM();
+    document.querySelectorAll(".card-projeto.com-apoio").forEach((c) => observaApoio.observe(c));
+    ajustarApoio();
+    };
 
-    document.querySelectorAll(".abrir-projeto").forEach((b) => {
-      b.addEventListener("click", () => {
-        const alvo = document.getElementById(b.getAttribute("aria-controls"));
-        const abrir = b.getAttribute("aria-expanded") !== "true";
-        b.setAttribute("aria-expanded", String(abrir));
-        b.textContent = abrir ? "−" : "+";
-        b.setAttribute("aria-label", (abrir ? "Fechar" : "Abrir") + b.getAttribute("aria-label").replace(/^(Abrir|Fechar)/, ""));
-        alvo.hidden = !abrir;
-      });
+    // card com imagem de apoio (Ollie): se o texto ficar mais alto que a capa, a imagem de apoio
+    // diminui só o necessário para a base dela continuar alinhada à base da capa
+    const ajustarApoio = () => document.querySelectorAll(".card-projeto.com-apoio").forEach((c) => {
+      const capa = c.querySelector(".cp-capa"), apoio = c.querySelector(".cp-apoio");
+      if (!capa || !apoio) return;
+      apoio.style.maxWidth = "";
+      if (matchMedia("(max-width: 900px)").matches) return;
+      for (let i = 0; i < 3; i++) {
+        const sobra = apoio.getBoundingClientRect().bottom - capa.getBoundingClientRect().bottom;
+        if (sobra < 1) break;
+        const r = apoio.getBoundingClientRect();
+        apoio.style.maxWidth = `${Math.max(apoio.parentElement.clientWidth * 0.6, r.width * (1 - sobra / Math.max(1, r.height - 24)))}px`;
+      }
     });
+    let esperaApoio = 0;
+    const observaApoio = new ResizeObserver(() => { cancelAnimationFrame(esperaApoio); esperaApoio = requestAnimationFrame(ajustarApoio); });
+    window.renderTrabalhos();
+
+    // índice da página: rolagem suave até o grupo (sem animação se a pessoa prefere menos movimento)
+    document.querySelectorAll(".indice-folha a[href^='#']").forEach((a) => a.addEventListener("click", (e) => {
+      if (document.body.classList.contains("ed-ativo")) return;
+      const alvo = document.getElementById(a.getAttribute("href").slice(1));
+      if (!alvo) return;
+      e.preventDefault();
+      alvo.scrollIntoView({ behavior: reduz ? "auto" : "smooth", block: "start" });
+      history.replaceState(null, "", a.getAttribute("href"));
+      alvo.setAttribute("tabindex", "-1");
+      alvo.focus({ preventScroll: true });
+    }));
   }
+
+  /* ---------- Página completa de um projeto (projeto.html?p=<id>) ---------- */
+  // tela de celular + os textos (e imagens "junto") que vêm antes dela formam um par lado a lado;
+  // "celular-esquerda" põe o celular à esquerda. No celular, o par vira uma coluna: textos e depois a tela.
+  const agrupar = (blocos, bloco) => {
+    const out = [];
+    blocos.forEach((b) => {
+      if (b.tipo === "imagem" && String(b.largura).startsWith("celular")) {
+        let j = out.length;
+        while (j > 0 && (out[j - 1].b.tipo === "texto" || (out[j - 1].b.tipo === "imagem" && out[j - 1].b.largura === "junto"))) j--;
+        if (j < out.length) {
+          const itens = out.splice(j);
+          const comImagem = itens.some((x) => x.b.tipo === "imagem");
+          const esq = b.largura === "celular-esquerda";
+          out.push({ b: { tipo: "par" }, html: `<div class="pp-par${esq ? " cel-esq" : ""}${comImagem ? " com-imagem" : ""}"><div class="pp-pilha">${itens.map((x) => x.html).join("")}</div>${bloco(b)}</div>` });
+          return;
+        }
+      }
+      out.push({ b, html: bloco(b) });
+    });
+    return out.map((x) => x.html).join("");
+  };
+  if (pagina === "projeto") window.renderProjeto = () => {
+    const id = new URLSearchParams(location.search).get("p") || "";
+    const raiz = document.getElementById("projeto-pagina");
+    const t = projetosTodos(window.RASCUNHO).find((x) => x.id === id);
+    const voltar = `<a class="botao-voltar" href="trabalhos.html${t ? "#" + encodeURIComponent(t.id) : ""}"><span aria-hidden="true">←</span> Voltar a Trabalhos</a>`;
+    if (!t || !temPagina(t)) {
+      raiz.innerHTML = `<header class="cabeca"><div><h1>Projeto não encontrado</h1><p class="sub">Este projeto não tem uma página publicada.</p></div></header><div class="pp-fim">${voltar}</div>`;
+    } else {
+      const k = `trabalhos.${t.id}`;
+      const titulo = (t.titulo || "").replace(/<[^>]*>/g, "");
+      document.title = `${(AJ().textos || {})[`${k}.titulo`] ? String(AJ().textos[`${k}.titulo`]).replace(/<[^>]*>/g, "") : titulo} · Beatriz Chianello`;
+      const link = t.link && t.link.url ? `<a class="botao-projeto externo" href="${esc(t.link.url)}" target="_blank" rel="noopener" data-link-projeto>${esc(t.link.rotulo || "Visitar site")} <span aria-hidden="true">↗</span><span class="sr"> (abre em nova aba)</span></a>` : "";
+      const bloco = (b) => {
+        const kb = `${k}.b.${b.id}`;
+        if (b.tipo === "secao") return `<h2 class="pp-secao" data-bloco="${esc(b.id)}" data-editavel="${kb}.titulo">${textoDe(`${kb}.titulo`, b.titulo)}</h2>`;
+        if (b.tipo === "citacao") return `<blockquote class="pp-citacao larg-${esc(b.largura || "metade")}" data-bloco="${esc(b.id)}">${b.titulo ? `<p class="rotulo" data-editavel="${kb}.titulo">${textoDe(`${kb}.titulo`, b.titulo)}</p>` : ""}<p data-editavel="${kb}.texto">${textoDe(`${kb}.texto`, b.texto)}</p></blockquote>`;
+        if (b.tipo === "legenda") return `<p class="pp-legenda" data-bloco="${esc(b.id)}" data-editavel="${kb}.texto">${textoDe(`${kb}.texto`, b.texto)}</p>`;
+        if (b.tipo === "link") return `<p class="pp-link" data-bloco="${esc(b.id)}"><a class="link-texto" href="${esc(b.url || "#")}" target="_blank" rel="noopener" data-link-texto data-editavel="${kb}.texto">${textoDe(`${kb}.texto`, b.texto)}</a> <span aria-hidden="true">↗</span><span class="sr"> (abre em nova aba)</span></p>`;
+        if (b.tipo === "imagem") return imagemEditavel(kb, b, `pp-img larg-${b.largura === "celular-esquerda" ? "celular" : (b.largura || "cheia")}`, true).replace("<figure ", `<figure data-bloco="${esc(b.id)}" `);
+        return `<div class="pp-texto larg-${esc(b.largura || "dois-tercos")}" data-bloco="${esc(b.id)}">${b.titulo ? `<h3 data-editavel="${kb}.titulo">${textoDe(`${kb}.titulo`, b.titulo)}</h3>` : ""}<p data-editavel="${kb}.texto"${b.links && b.links.length ? ` data-links="${esc(JSON.stringify(b.links))}"` : ""}>${textoDe(`${kb}.texto`, b.texto)}</p></div>`;
+      };
+      const capaNaPagina = t.capaNaPagina !== false && t.capa && !(t.blocos || []).some((b) => b.src === t.capa);
+      raiz.innerHTML = `
+        <article class="pagina-projeto" data-projeto="${esc(t.id)}">
+          <header class="pp-cabeca">
+            <p class="papel"><span data-editavel="${k}.papel">${textoDe(`${k}.papel`, t.papel)}</span>${carimbo(t)}</p>
+            <h1 data-editavel="${k}.titulo">${textoDe(`${k}.titulo`, t.titulo)}</h1>
+            ${t.resumoPagina ? `<p class="pp-resumo" data-editavel="${k}.resumoPagina">${textoDe(`${k}.resumoPagina`, t.resumoPagina)}</p>` : `<p class="pp-resumo" data-editavel="${k}.resumo">${textoDe(`${k}.resumo`, t.resumo)}</p>`}
+            ${link ? `<p class="pp-acoes">${link}</p>` : ""}
+          </header>
+          ${capaNaPagina ? imagemEditavel(`capa.${t.id}`, { src: t.capa, w: t.capaW, h: t.capaH, alt: t.capaAlt || "" }, "pp-img pp-capa larg-cheia", true) : ""}
+          ${montarBlocos(t, bloco)}
+          <footer class="pp-fim">${voltar}${link}</footer>
+        </article>`;
+      ligarAmpliar(raiz);
+      marcarLids(raiz);
+    }
+    if (window.aplicarAjustesDOM) window.aplicarAjustesDOM();
+    aplicarDiagramacao();
+  };
+
+  /* ---------- Diagramação manual das páginas de projeto ----------
+     Salva em AJUSTES.layout (entra na versão publicada; não depende do editor):
+       layout.estilos[estilo]           -> mudanças globais de um estilo de texto (Título, Subtítulo...)
+       layout.paginas[id].desktop       -> { faixas: [seções], el: { idDoElemento: ajustes } }
+       layout.paginas[id].mobile        -> { ordem: [ids dos blocos], el: { ... } }
+     Sem layout salvo, a página continua na composição automática. Cada elemento tem um id fixo
+     (data-lid): "b:<bloco>", "b:<bloco>:titulo", "b:<bloco>:texto", "b:<bloco>:legenda", "cab:titulo",
+     "capa", "f:<seção>", "c:<coluna>", sem depender da posição na página. */
+  const ehCel = window.ehCelularPagina = () => (window.__previaCelular != null ? !!window.__previaCelular : matchMedia("(max-width: 900px)").matches);
+  const diagPagina = window.diagPagina = (id) => (((AJ().layout || {}).paginas || {})[id]) || {};
+  const PRESETS = window.ESTILOS_TEXTO = {
+    titulo: { nome: "Título", ff: "var(--serifa)", fw: 400, fs: "clamp(40px, 6vw, 76px)", fsCel: "40px", lh: 1, ls: "-.01em", tt: "none", cor: "var(--tinta)" },
+    subtitulo: { nome: "Subtítulo", ff: "var(--serifa)", fw: 400, fs: "26px", fsCel: "24px", lh: 1.2, ls: "-.005em", tt: "none", cor: "var(--tinta)" },
+    texto: { nome: "Texto", ff: "var(--texto)", fw: 400, fs: "17px", fsCel: "16.5px", lh: 1.7, ls: "0em", tt: "none", cor: "var(--tinta)" },
+    destaque: { nome: "Destaque", ff: "var(--serifa)", fw: 400, fs: "clamp(19px, 1.7vw, 22px)", fsCel: "19px", lh: 1.5, ls: "0em", tt: "none", cor: "var(--tinta)" },
+    citacao: { nome: "Citação", ff: "var(--serifa)", fw: 400, fs: "clamp(26px, 2.6vw, 34px)", fsCel: "26px", lh: 1.2, ls: "0em", tt: "none", cor: "var(--tinta)" },
+    legenda: { nome: "Legenda", ff: "var(--mono)", fw: 400, fs: "12.5px", fsCel: "12.5px", lh: 1.5, ls: "0em", tt: "none", cor: "var(--tinta-3)" },
+    rotulo: { nome: "Rótulo de seção", ff: "var(--mono)", fw: 500, fs: "13px", fsCel: "13px", lh: 1.3, ls: ".14em", tt: "uppercase", cor: "var(--tinta-2)" },
+  };
+  // estilo que o elemento já tem pelo CSS do site (é o que "alterar todos os subtítulos" alcança)
+  const estiloNatural = window.estiloNatural = (el) => {
+    if (el.matches(".pp-cabeca h1")) return "titulo";
+    if (el.matches(".pp-texto > h3")) return "subtitulo";
+    if (el.matches(".pp-resumo, .pp-texto.larg-abertura > p, .pp-texto.larg-destaque > p")) return "destaque";
+    if (el.matches(".pp-texto > p")) return "texto";
+    if (el.matches(".pp-citacao > p:last-child")) return "citacao";
+    if (el.matches("figcaption, .pp-legenda")) return "legenda";
+    if (el.matches(".pp-secao, .pp-citacao > .rotulo")) return "rotulo";
+    return null;
+  };
+  // no celular, valem do computador só as escolhas de texto e o "oculto"; medidas e espaços são próprios
+  const HERDA_CEL = ["oculto", "estilo", "fw", "ta", "ls", "lh", "cor"];
+  const elDoDispositivo = window.elDoDispositivo = (L, cel) => {
+    const d = (L.desktop && L.desktop.el) || {};
+    if (!cel) return d;
+    const m = (L.mobile && L.mobile.el) || {}, out = {};
+    Object.keys(d).forEach((k) => { HERDA_CEL.forEach((p) => { if (d[k][p] != null) (out[k] = out[k] || {})[p] = d[k][p]; }); });
+    Object.keys(m).forEach((k) => { out[k] = Object.assign({}, out[k], m[k]); });
+    return out;
+  };
+  const textoTem = (b) => b && b.tipo !== "imagem";
+  // ordem do celular: a escolhida para o celular; senão, a da composição do computador lida em coluna
+  // (em cada seção, as colunas com texto vêm antes das só de imagem); senão, null = automática
+  const ordemCelular = window.ordemCelular = (L, blocos) => {
+    const ids = blocos.map((b) => b.id), tem = new Set(ids);
+    let ordem = null;
+    if (L.mobile && L.mobile.ordem) ordem = L.mobile.ordem.filter((id) => tem.has(id));
+    else if (L.desktop && L.desktop.faixas && L.desktop.faixas.length) {
+      const porId = new Map(blocos.map((b) => [b.id, b]));
+      ordem = [];
+      L.desktop.faixas.forEach((f) => {
+        if (f.modo === "livre") {
+          const it = f.itens || {};
+          ordem.push(...[...(f.blocos || [])].sort((a, b) => ((it[a] || {}).y || 0) - ((it[b] || {}).y || 0) || ((it[a] || {}).x || 0) - ((it[b] || {}).x || 0)));
+        } else {
+          const cols = f.cols || [];
+          const comTexto = cols.filter((c) => (c.blocos || []).some((id) => textoTem(porId.get(id))));
+          [...comTexto, ...cols.filter((c) => !comTexto.includes(c))].forEach((c) => ordem.push(...(c.blocos || [])));
+        }
+      });
+      ordem = ordem.filter((id) => tem.has(id));
+    }
+    if (!ordem) return null;
+    const vistos = new Set(ordem);
+    return ordem.concat(ids.filter((id) => !vistos.has(id)));
+  };
+  const montarBlocos = (t, bloco) => {
+    const L = diagPagina(t.id), blocos = t.blocos || [];
+    const porId = new Map(blocos.map((b) => [b.id, b]));
+    if (ehCel()) {
+      const ordem = ordemCelular(L, blocos);
+      if (!ordem) return `<div class="pp-blocos">${agrupar(blocos, bloco)}</div>`;
+      return `<div class="pp-blocos lay lay-cel">${ordem.map((id) => bloco(porId.get(id))).join("")}</div>`;
+    }
+    const F = L.desktop && L.desktop.faixas;
+    if (!F || !F.length) return `<div class="pp-blocos">${agrupar(blocos, bloco)}</div>`;
+    const usados = new Set();
+    const pega = (id) => { if (!porId.has(id) || usados.has(id)) return ""; usados.add(id); return bloco(porId.get(id)); };
+    const html = F.map((f) => {
+      const st = [];
+      if (f.mt != null) st.push(`margin-top:${f.mt}px`);
+      if (f.pt) st.push(`padding-top:${f.pt}px`);
+      if (f.pb) st.push(`padding-bottom:${f.pb}px`);
+      if (f.largura && f.largura < 0.999) st.push(`width:${+(f.largura * 100).toFixed(2)}%`);
+      if (f.esq) st.push(`margin-left:${+(f.esq * 100).toFixed(2)}%`);
+      if (f.modo === "livre") {
+        const it = f.itens || {};
+        const itens = (f.blocos || []).map((id) => { const h = pega(id); if (!h) return ""; const p = it[id] || { x: 0, y: 0, w: 0.5 }; return `<div class="lay-item" data-item="${esc(id)}" style="--x:${p.x};--y:${p.y};--w:${p.w}">${h}</div>`; }).join("");
+        st.push(`--pt:${f.pt || 0}px`);
+        return `<div class="lay-faixa lay-livre" data-lid="f:${esc(f.id)}" data-faixa="${esc(f.id)}" style="${st.join(";")}">${itens}</div>`;
+      }
+      const cols = f.cols && f.cols.length ? f.cols : [{ id: f.id + "-1", fr: 1, blocos: [] }];
+      st.push(`grid-template-columns:${cols.map((c) => `minmax(0, ${c.fr || 1}fr)`).join(" ")}`);
+      st.push(`column-gap:${f.gap != null ? f.gap : 72}px`);
+      st.push(`align-items:${f.alinhar || "start"}`);
+      return `<div class="lay-faixa" data-lid="f:${esc(f.id)}" data-faixa="${esc(f.id)}" style="${st.join(";")}">${cols.map((c) =>
+        `<div class="lay-col" data-lid="c:${esc(c.id)}" data-col="${esc(c.id)}" style="row-gap:${f.gapV != null ? f.gapV : 48}px${c.alinhar ? `;align-self:${c.alinhar}` : ""}">${(c.blocos || []).map(pega).join("")}</div>`).join("")}</div>`;
+    }).join("");
+    const resto = blocos.filter((b) => !usados.has(b.id));
+    const extra = resto.length ? `<div class="lay-faixa" data-faixa="__resto" style="margin-top:48px"><div class="lay-col" style="row-gap:48px">${resto.map(bloco).join("")}</div></div>` : "";
+    return `<div class="pp-blocos lay lay-desk">${html}${extra}</div>`;
+  };
+  // ids fixos dos elementos da página (seleção no editor e ajustes salvos)
+  function marcarLids(raiz) {
+    raiz.querySelectorAll("[data-bloco]").forEach((el) => {
+      const id = el.dataset.bloco;
+      el.dataset.lid = `b:${id}`;
+      const tit = el.querySelector(":scope > h3, :scope > .rotulo");
+      if (tit) tit.dataset.lid = `b:${id}:titulo`;
+      const p = el.querySelector(':scope > p[data-editavel$=".texto"], :scope > a[data-editavel$=".texto"]');
+      if (p) p.dataset.lid = `b:${id}:texto`;
+      const fc = el.querySelector("figcaption");
+      if (fc) fc.dataset.lid = `b:${id}:legenda`;
+    });
+    const cab = raiz.querySelector(".pp-cabeca");
+    if (cab) {
+      cab.dataset.lid = "cab";
+      [[".papel", "cab:papel"], ["h1", "cab:titulo"], [".pp-resumo", "cab:resumo"], [".pp-acoes", "cab:botao"]].forEach(([s, l]) => { const x = cab.querySelector(s); if (x) x.dataset.lid = l; });
+    }
+    const capa = raiz.querySelector(".pp-capa");
+    if (capa) capa.dataset.lid = "capa";
+  }
+  const PROPS = ["marginTop", "marginBottom", "marginLeft", "marginRight", "width", "maxWidth", "fontFamily", "fontWeight", "fontSize", "lineHeight", "letterSpacing", "textTransform", "color", "textAlign"];
+  const aplicarDiagramacao = window.aplicarDiagramacao = () => {
+    const art = document.querySelector(".pagina-projeto[data-projeto]");
+    if (!art) return;
+    const L = diagPagina(art.dataset.projeto), cel = ehCel();
+    const EL = elDoDispositivo(L, cel), G = (AJ().layout || {}).estilos || {};
+    art.querySelectorAll("[data-lay-aplicado]").forEach((x) => { PROPS.forEach((p) => { x.style[p] = ""; }); x.classList.remove("lay-oculto", "lay-oculto-ed"); delete x.dataset.layAplicado; });
+    const marca = (x) => { x.dataset.layAplicado = ""; return x; };
+    art.querySelectorAll("[data-lid]").forEach((x) => {
+      const v = EL[x.dataset.lid] || {};
+      const pre = v.estilo || estiloNatural(x);
+      const g = (pre && G[pre]) || {};
+      if (v.oculto) marca(x).classList.add(window.__layMostrarOcultos ? "lay-oculto-ed" : "lay-oculto");
+      if (v.mt != null) marca(x).style.marginTop = v.mt + "px";
+      if (v.mb != null) marca(x).style.marginBottom = v.mb + "px";
+      if (v.w != null && !x.parentElement.classList.contains("lay-item")) { marca(x).style.width = v.w + "%"; x.style.maxWidth = "100%"; }
+      if (v.alinhar) { marca(x); x.style.marginLeft = v.alinhar === "esq" ? "0" : "auto"; x.style.marginRight = v.alinhar === "dir" ? "0" : "auto"; }
+      if (v.gapTit != null) { const t = x.querySelector(":scope > h3, :scope > .rotulo"); if (t) marca(t).style.marginBottom = v.gapTit + "px"; }
+      // texto: estilo escolhido (se diferente do natural) + mudança global do estilo + ajuste só deste elemento
+      const s = {};
+      if (v.estilo && v.estilo !== estiloNatural(x) && PRESETS[v.estilo]) {
+        const P0 = PRESETS[v.estilo];
+        Object.assign(s, { fontFamily: P0.ff, fontWeight: P0.fw, fontSize: cel ? P0.fsCel : P0.fs, lineHeight: P0.lh, letterSpacing: P0.ls, textTransform: P0.tt, color: P0.cor });
+      }
+      const fsG = cel ? g.fsCel : g.fs, fsE = v.fs;
+      if (fsG != null) s.fontSize = fsG + "px";
+      if (fsE != null) s.fontSize = fsE + "px";
+      [["lh", "lineHeight", ""], ["fw", "fontWeight", ""], ["ls", "letterSpacing", "em"], ["ta", "textAlign", ""], ["cor", "color", ""]].forEach(([k, p, u]) => {
+        if (g[k] != null) s[p] = g[k] + u;
+        if (v[k] != null) s[p] = v[k] + u;
+      });
+      if (Object.keys(s).length) { marca(x); Object.assign(x.style, s); }
+    });
+    ajustarLivres();
+  };
+  // seção livre: a altura acompanha os elementos (nada é cortado e a seção seguinte não é sobreposta)
+  const ajustarLivres = window.ajustarLivres = () => document.querySelectorAll(".lay-livre").forEach((s) => {
+    let h = 0;
+    s.querySelectorAll(":scope > .lay-item").forEach((i) => { if (i.offsetParent !== null || getComputedStyle(i).display !== "none") h = Math.max(h, i.offsetTop + i.offsetHeight); });
+    s.style.height = Math.ceil(h + (parseFloat(getComputedStyle(s).paddingBottom) || 0)) + "px";
+  });
+  const observaLivres = new ResizeObserver(() => requestAnimationFrame(ajustarLivres));
+  new MutationObserver(() => document.querySelectorAll(".lay-livre > .lay-item").forEach((i) => observaLivres.observe(i))).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("load", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".lay-livre")) ajustarLivres(); }, true);
+  // computador <-> celular: a página troca de composição quando passa de 900 px
+  matchMedia("(max-width: 900px)").addEventListener("change", () => { if (pagina === "projeto" && window.__previaCelular == null && window.renderProjeto) window.renderProjeto(); });
+  if (pagina === "projeto") window.renderProjeto();
 
   /* ---------- Ajustes de texto, enquadramento e capas (também na versão publicada) ---------- */
   window.aplicarAjustesDOM = function (aj) {
@@ -468,6 +741,28 @@
       if (el.dataset.original == null) el.dataset.original = el.innerHTML;
       const v = aj.textos && aj.textos[el.dataset.editavel];
       el.innerHTML = v != null ? v : el.dataset.original;
+    });
+    // links dentro do texto: o trecho indicado vira link (o texto continua editável como texto comum)
+    document.querySelectorAll("[data-links]").forEach((el) => {
+      let links = [];
+      try { links = JSON.parse(el.dataset.links); } catch (_) {}
+      links.forEach((l) => {
+        if (!l || !l.texto || !l.url) return;
+        const anda = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = anda.nextNode(); n; n = anda.nextNode()) {
+          if (n.parentElement.closest("a")) continue;
+          const i = n.data.indexOf(l.texto);
+          if (i < 0) continue;
+          const resto = n.splitText(i);
+          resto.splitText(l.texto.length);
+          const a = document.createElement("a");
+          a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+          a.className = "link-texto"; a.dataset.linkTexto = "";
+          a.setAttribute("aria-label", `${l.texto} (abre em nova aba)`);
+          resto.replaceWith(a); a.appendChild(resto);
+          break;
+        }
+      });
     });
     document.querySelectorAll("[data-enquadrar]").forEach((el) => {
       const e = aj.enquadrar && aj.enquadrar[el.dataset.enquadrar];
@@ -499,6 +794,7 @@
       const alvo = (aj.capas && aj.capas[chave]) || img.dataset.capa;
       if (img.getAttribute("src") !== alvo) img.setAttribute("src", alvo);
     });
+    if (window.aplicarDiagramacao) window.aplicarDiagramacao();
   };
   window.aplicarAjustesDOM();
 
