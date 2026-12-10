@@ -1159,3 +1159,121 @@ a { color: inherit; }
 .lay-oculto { display: none !important; }
 .pp-legenda { margin: 0; font: 400 12.5px/1.5 var(--mono); color: var(--tinta-3); }
 .pp-link { margin: 0; font: 400 17px/1.6 var(--texto); }
+
+/* ===================== v14 · vídeo, slides, carrossel em celular, transcrição e download nas páginas de projeto ===================== */
+/* componente "selo Em breve" (.selo-breve, acima): desenho aprovado, reutilizado por qualquer projeto na situação "Em breve" */
+.pp-blocos > .pp-legenda, .pp-blocos > .pp-link, .pp-blocos > .pp-video, .pp-blocos > .pp-slide,
+.pp-blocos > .pp-insta, .pp-blocos > .pp-transcricao { grid-column: 1 / -1; }
+.pp-blocos > .pp-video.larg-dois-tercos, .pp-blocos > .pp-slide.larg-dois-tercos { grid-column: span 4; }
+.pp-blocos > .pp-video.larg-metade, .pp-blocos > .pp-slide.larg-metade { grid-column: span 3; }
+
+/* vídeo: proporção original, controles nativos (tela cheia incluída) */
+.pp-video { width: calc(100% * var(--tam, 1)); max-width: 100%; justify-self: center; }
+.pp-video-quadro { display: block; aspect-ratio: var(--ar, 16 / 9); background: #1c1814; box-shadow: 0 12px 24px -16px rgba(40,25,10,.55); }
+.pp-video video { display: block; width: 100%; height: 100%; object-fit: contain; background: #1c1814; }
+.pp-video figcaption { margin-top: var(--e2); font: 12.5px/1.5 var(--mono); color: var(--tinta-3); }
+
+/* slides: um embaixo do outro, na largura disponível, com moldura branca como as demais imagens */
+.pp-slide { width: calc(100% * var(--tam, 1)); max-width: 100%; justify-self: center; }
+.pp-slide .ampliar-slide { all: unset; display: block; width: 100%; box-sizing: border-box; cursor: zoom-in; background: #fff; padding: 6px; box-shadow: 0 10px 20px -14px rgba(40,25,10,.5); }
+.pp-slide .ampliar-slide:focus-visible { outline: 2px solid var(--rosa); outline-offset: 3px; }
+.pp-slide .quadro-int { display: block; width: 100%; aspect-ratio: var(--ar, 16 / 9); overflow: hidden; }
+.pp-slide .quadro-int img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pp-blocos > .pp-slide + .pp-slide, .pp-blocos > .pp-slide + .pp-video, .pp-blocos > .pp-video + .pp-slide { margin-top: calc(-1 * var(--e4)); }
+
+/* visualizador: imagem que aproxima para leitura (slides) */
+.lightbox .palco.com-zoom img { cursor: zoom-in; }
+.lightbox .palco.ampliado { display: block; overflow: auto; overscroll-behavior: contain; padding: 0; }
+.lightbox .palco.ampliado img { max-width: none; max-height: none; width: max(150vw, 1200px); cursor: zoom-out; }
+.lightbox .palco img:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; }
+
+/* carrossel em mockup de celular (simulação de apresentação da interface do Instagram) */
+.pp-insta { justify-self: center; width: min(100%, 380px); }
+.insta-cel { background: #1f1b18; border-radius: 34px; padding: 10px; box-shadow: 0 18px 36px -20px rgba(40,25,10,.6); }
+.insta-tela { background: #fff; border-radius: 26px; overflow: hidden; color: #1c1814; padding-bottom: 6px; }
+.insta-topo { display: flex; align-items: center; gap: 10px; padding: 16px 14px 10px; font: 600 13px/1 var(--texto); }
+.insta-avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffd400; color: #1c1814; font: 600 11px/1 var(--mono); box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--rosa); }
+.insta-mais { margin-left: auto; letter-spacing: .1em; color: #6b625a; }
+.insta-palco { position: relative; }
+.insta-trilho { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.insta-trilho::-webkit-scrollbar { display: none; }
+.insta-trilho:focus-visible { outline: 2px solid var(--rosa); outline-offset: -2px; }
+.insta-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.insta-slide img { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1350; object-fit: contain; background: #f3efe8; user-select: none; }
+.insta-seta { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: #1c1814; font: 400 22px/1 var(--texto); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.insta-seta[hidden] { display: none; }
+.insta-seta.ant { left: 8px; } .insta-seta.prox { right: 8px; }
+.insta-seta:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; }
+.insta-contador { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 999px; background: rgba(28,24,20,.72); color: #fff; font: 500 11px/1 var(--mono); }
+.insta-acoes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 10px 12px 4px; }
+.insta-icones { display: flex; gap: 14px; }
+.insta-acoes svg { width: 22px; height: 22px; fill: none; stroke: #1c1814; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.insta-salvar { justify-self: end; }
+.insta-pontos { display: flex; gap: 4px; }
+.insta-pontos i { width: 6px; height: 6px; border-radius: 50%; background: #c9c1b6; transition: background .2s var(--ease); }
+.insta-pontos i.atual { background: var(--rosa); }
+.pp-insta figcaption { margin-top: var(--e3); font: 12.5px/1.5 var(--mono); color: var(--tinta-3); text-align: center; }
+
+/* transcrição: fechada por padrão, em texto corrido */
+.pp-transcricao { border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); padding: var(--e4) 0; }
+.pp-transcricao summary { cursor: pointer; font: 500 13px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); min-height: 32px; display: flex; align-items: center; gap: 10px; list-style: none; }
+.pp-transcricao summary::-webkit-details-marker { display: none; }
+.pp-transcricao summary::before { content: "+"; font: 400 18px/1 var(--mono); color: var(--rosa); width: 14px; }
+.pp-transcricao[open] summary::before { content: "–"; }
+.pp-transcricao summary:focus-visible { outline: 2px solid var(--rosa); outline-offset: 3px; }
+.pp-transcricao-corpo { columns: 2; column-gap: var(--e7); margin-top: var(--e5); }
+.pp-transcricao-corpo section { break-inside: avoid; margin: 0 0 var(--e5); }
+.pp-transcricao-corpo h3 { font: 500 12.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); margin: 0 0 var(--e2); }
+.pp-transcricao-corpo p { margin: 0; font-size: 15.5px; line-height: 1.6; white-space: pre-line; }
+
+/* link para baixar arquivo */
+.pp-baixar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.pp-link-info { font: 12px/1.4 var(--mono); color: var(--tinta-3); }
+
+@media (max-width: 900px) {
+  .pp-blocos > .pp-video.larg-dois-tercos, .pp-blocos > .pp-slide.larg-dois-tercos,
+  .pp-blocos > .pp-video.larg-metade, .pp-blocos > .pp-slide.larg-metade { grid-column: 1 / -1; }
+  .pp-slide .ampliar-slide { padding: 4px; }
+  .pp-blocos > .pp-slide + .pp-slide, .pp-blocos > .pp-slide + .pp-video, .pp-blocos > .pp-video + .pp-slide { margin-top: calc(-1 * var(--e2)); }
+  .pp-transcricao-corpo { columns: 1; }
+  .pp-insta { width: min(100%, 340px); }
+}
+
+/* no modo de edição, clicar numa mídia seleciona: o vídeo não toca e as setas do carrossel continuam funcionando */
+body.ed-ativo .pp-video video { pointer-events: none; }
+
+/* v15 · card: título → resumo → informação cinza (tipo de trabalho · nota) → botão */
+.card-projeto .cp-info { margin: 0 0 var(--e4); font: 12.5px/1.5 var(--mono); color: var(--tinta-3); }
+.card-projeto .cp-info .nota { font: inherit; color: inherit; margin: 0; }
+.card-projeto .resumo { margin-bottom: var(--e3); }
+@media (max-width: 900px) {
+  .card-projeto .cp-info { order: 5; margin: 0; }
+  .card-projeto .resumo { margin: 0; }
+}
+
+/* v15 · cabeçalho das páginas de projeto: o resumo usa a largura útil da folha */
+.pp-cabeca .pp-resumo { max-width: none; }
+.insta-avatar.com-foto { overflow: hidden; background: #2160bf; }
+.insta-avatar.com-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* v15 · capa animada de peça (ex.: Reels do Aquário): 9:16 inteira, animação sobre o quadro estático */
+.carrossel li.peca-animada .quadro-peca { position: relative; }
+.carrossel li.peca-animada img { aspect-ratio: 9 / 16; width: auto; object-fit: cover; }
+.carrossel li.peca-animada video.capa-animada {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: transparent;
+  opacity: 0; transition: opacity .25s var(--ease); pointer-events: none;
+}
+.carrossel li.peca-animada video.capa-animada.tocando { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .carrossel li.peca-animada video.capa-animada { display: none; } }
+
+/* v15 · abertura da KIKI: pilha e texto como um conjunto, ligado aos carrosséis abaixo */
+.grupo-trabalhos .projeto.social .topo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--e6) + var(--e3)); align-items: center; }
+.projeto.social .pilha { height: auto; aspect-ratio: 3 / 2; }
+.projeto.social .topo > div:last-child { max-width: 46ch; }
+.projeto.social .topo + .case { margin-top: var(--e6); }
+@media (max-width: 900px) {
+  .grupo-trabalhos .projeto.social .topo { grid-template-columns: minmax(0, 1fr); row-gap: var(--e5); }
+  .projeto.social .pilha { height: auto; max-height: none; aspect-ratio: 3 / 2; width: min(100%, 440px); justify-self: center; }
+  .projeto.social .topo > div:last-child { max-width: none; }
+  .projeto.social .topo + .case { margin-top: var(--e6); }
+}

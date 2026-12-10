@@ -117,11 +117,29 @@
     const mostrar = (n) => {
       lb.atual = (n + lb.itens.length) % lb.itens.length;
       const it = lb.itens[lb.atual];
+      palco.classList.remove("ampliado");
+      palco.classList.toggle("com-zoom", !!it.zoom);
       palco.innerHTML = it.tipo === "video"
         ? `<video src="${esc(it.src)}" poster="${esc(it.capa || "")}" controls autoplay playsinline aria-label="${esc(it.alt)}"></video>`
-        : `<img src="${esc(it.src)}" alt="${esc(it.alt)}">`;
+        : it.zoom
+          ? `<img src="${esc(it.src)}" alt="${esc(it.alt)}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(it.alt)}. Aproximar para ler">`
+          : `<img src="${esc(it.src)}" alt="${esc(it.alt)}">`;
       cont.textContent = lb.itens.length > 1 ? `${lb.atual + 1}/${lb.itens.length}` : "";
-      leg.textContent = it.legenda || "";
+      leg.textContent = it.zoom ? "Toque ou clique na imagem para aproximar e ler; arraste para percorrer." : (it.legenda || "");
+      if (it.zoom) {
+        const img = palco.querySelector("img");
+        const alternar = (ev) => {
+          const r = img.getBoundingClientRect();
+          const fx = ev && ev.clientX != null ? (ev.clientX - r.left) / r.width : 0.5, fy = ev && ev.clientY != null ? (ev.clientY - r.top) / r.height : 0.5;
+          const ampliar = !palco.classList.contains("ampliado");
+          palco.classList.toggle("ampliado", ampliar);
+          img.setAttribute("aria-pressed", String(ampliar));
+          img.setAttribute("aria-label", `${it.alt}. ${ampliar ? "Afastar" : "Aproximar para ler"}`);
+          if (ampliar) palco.scrollTo(fx * palco.scrollWidth - palco.clientWidth / 2, fy * palco.scrollHeight - palco.clientHeight / 2);
+        };
+        img.addEventListener("click", alternar);
+        img.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
+      }
       setas.forEach((s) => (s.hidden = lb.itens.length < 2));
     };
     const fechar = (viaHistorico) => {
@@ -135,7 +153,7 @@
     dlg.querySelector(".ant").addEventListener("click", () => mostrar(lb.atual - 1));
     dlg.querySelector(".prox").addEventListener("click", () => mostrar(lb.atual + 1));
     dlg.addEventListener("cancel", (e) => { e.preventDefault(); fechar(false); });
-    palco.addEventListener("click", (e) => { if (e.target === palco) fechar(false); });
+    palco.addEventListener("click", (e) => { if (e.target === palco && !palco.classList.contains("ampliado")) fechar(false); });
     document.addEventListener("keydown", (e) => {
       if (!dlg.open || lb.itens.length < 2) return;
       if (e.key === "ArrowRight") mostrar(lb.atual + 1);
@@ -143,8 +161,10 @@
     });
     window.addEventListener("popstate", () => fechar(true));
     let x0 = null;
-    dlg.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener("touchstart", (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
     dlg.addEventListener("touchend", (e) => {
+      // com a imagem aproximada (ou com zoom de pinça), arrastar percorre a imagem em vez de trocar de item
+      if (palco.classList.contains("ampliado") || (window.visualViewport && visualViewport.scale > 1.05)) { x0 = null; return; }
       if (x0 === null || lb.itens.length < 2) return;
       const dx = e.changedTouches[0].clientX - x0;
       if (Math.abs(dx) > 50) mostrar(lb.atual + (dx < 0 ? 1 : -1));
@@ -325,6 +345,9 @@
   // o texto base vai no HTML; o texto editado entra por aplicarAjustesDOM (assim "voltar ao original" funciona)
   const textoDe = (chave, orig) => esc(orig);
   const proporcao = (w, h) => (w && h ? `--ar:${w} / ${h}` : "");
+  /* Componente "selo Em breve": desenho aprovado (borda, inclinação de 4°, mono em caixa alta), definido em
+     .selo-breve no estilo.css. Aparece em qualquer projeto com a situação "Em breve" (emBreve: true). */
+  const seloBreve = window.seloBreve = (texto) => `<span class="selo-breve">${esc(texto || "Em breve")}</span>`;
 
   // imagem editável: moldura na proporção original; troca, tamanho, formato, zoom e posição pela prévia
   const imagemEditavel = (chave, im, cls, ampliar) => `
@@ -341,6 +364,57 @@
     const itens = todas.map((img) => ({ tipo: "imagem", src: img.getAttribute("src"), alt: img.alt, legenda: img.alt }));
     window.abrirVisualizador(itens, todas.indexOf(b.querySelector("img")), b);
   }));
+
+  // slides: ampliar abre o visualizador com a versão grande (toque/clique na imagem aproxima para ler)
+  const ligarSlides = (raiz) => raiz.querySelectorAll(".ampliar-slide").forEach((b) => b.addEventListener("click", () => {
+    if (document.body.classList.contains("ed-ativo") || !window.abrirVisualizador) return;
+    const todos = [...raiz.querySelectorAll(".ampliar-slide")];
+    const itens = todos.map((x) => {
+      const img = x.querySelector("img");
+      const trocada = img.getAttribute("src") !== img.dataset.capa; // imagem trocada no editor: usa a nova
+      return { tipo: "imagem", src: trocada ? img.getAttribute("src") : x.dataset.grande, alt: img.alt, legenda: img.alt, zoom: true };
+    });
+    window.abrirVisualizador(itens, todos.indexOf(b), b);
+  }));
+
+  // carrossel no celular: setas, deslizar (rolagem com encaixe), teclado e indicador de posição
+  const ligarInsta = (raiz) => raiz.querySelectorAll(".pp-insta").forEach((fig) => {
+    const trilho = fig.querySelector(".insta-trilho");
+    if (!trilho) return;
+    const n = trilho.children.length;
+    const ant = fig.querySelector(".insta-seta.ant"), prox = fig.querySelector(".insta-seta.prox");
+    const cont = fig.querySelector(".insta-contador"), pontos = [...fig.querySelectorAll(".insta-pontos i")];
+    // pos = peça de destino (as setas contam a partir dela, mesmo com a rolagem ainda em andamento)
+    let pos = 0, indo = 0;
+    const naTela = () => Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth));
+    const marcar = (i) => {
+      if (cont) cont.textContent = `${i + 1}/${n}`;
+      pontos.forEach((p, k) => p.classList.toggle("atual", k === i));
+      if (ant) ant.hidden = i <= 0;
+      if (prox) prox.hidden = i >= n - 1;
+    };
+    const ir = (i) => {
+      pos = Math.max(0, Math.min(n - 1, i));
+      marcar(pos);
+      clearTimeout(indo); indo = setTimeout(() => { indo = 0; }, 900);
+      trilho.scrollTo({ left: pos * trilho.clientWidth, behavior: reduz ? "auto" : "smooth" });
+    };
+    if (ant) ant.addEventListener("click", () => ir(pos - 1));
+    if (prox) prox.addEventListener("click", () => ir(pos + 1));
+    trilho.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); ir(pos + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); ir(pos - 1); }
+    });
+    // deslizar com o dedo (ou rolar): acompanha a peça que ficou na tela
+    let espera = 0;
+    trilho.addEventListener("scroll", () => {
+      if (indo) return;
+      cancelAnimationFrame(espera);
+      espera = requestAnimationFrame(() => { pos = naTela(); marcar(pos); });
+    }, { passive: true });
+    addEventListener("resize", () => { trilho.scrollLeft = pos * trilho.clientWidth; });
+    marcar(0);
+  });
 
   if (pagina === "trabalhos") {
     const iconeTipo = (p) =>
@@ -382,13 +456,12 @@
       <article class="card-projeto${t.emBreve ? " em-breve" : ""}${t.capa2 ? " com-apoio" : ""}" id="${esc(t.id)}" data-projeto="${esc(t.id)}">
         <div class="cp-capa" data-tamanho data-controles="tam">
           ${pag ? `<a href="${linkProjeto(t)}" class="cp-capa-link" tabindex="-1" aria-hidden="true">${capa}</a>` : capa}
-          ${t.emBreve ? '<span class="selo-breve">Em breve</span>' : ""}
+          ${t.emBreve ? seloBreve() : ""}
         </div>
         <div class="cp-texto">
-          <p class="papel"><span data-editavel="${k}.papel">${textoDe(`${k}.papel`, t.papel)}</span>${carimbo(t)}</p>
           <h3 data-editavel="${k}.titulo">${textoDe(`${k}.titulo`, t.titulo)}</h3>
           <p class="resumo" data-editavel="${k}.resumo">${textoDe(`${k}.resumo`, t.resumo)}</p>
-          ${t.nota ? `<p class="nota" data-editavel="${k}.nota">${textoDe(`${k}.nota`, t.nota)}</p>` : ""}
+          <p class="papel cp-info"><span data-editavel="${k}.papel">${textoDe(`${k}.papel`, t.papel)}</span>${t.nota ? `<span aria-hidden="true"> · </span><span class="nota" data-editavel="${k}.nota">${textoDe(`${k}.nota`, t.nota)}</span>` : ""}${carimbo(t)}</p>
           ${pag ? `<a class="botao-projeto" href="${linkProjeto(t)}"><span data-editavel="${k}.botao">${textoDe(`${k}.botao`, t.botao || "Ver projeto completo")}</span> <span aria-hidden="true">→</span></a>` : ""}
           ${t.capa2 ? imagemEditavel(`capa2.${t.id}`, t.capa2, "cp-apoio", true) : ""}
         </div>
@@ -413,12 +486,31 @@
       const ul = document.querySelector(`.case[data-case="${ci}"] .carrossel`);
       if (!ul) return;
       ul.innerHTML = window.pecasDoCase(ci).map((p, pi) => `
-        <li data-id="${esc(p.id)}" class="peca-${esc(p.tipo)}"><figure><button type="button" data-case="${ci}" data-i="${pi}" aria-label="${rotulo(p)}: ${esc(p.alt)}">
-          <span class="quadro-peca"><img src="${esc(capaDaPeca(p))}" alt="${esc(p.alt)}" loading="lazy"${p.tipo === "video" ? ` data-enquadrar="peca.${esc(p.id)}"` : ""}></span>${iconeTipo(p)}
+        <li data-id="${esc(p.id)}" class="peca-${esc(p.tipo)}${p.capaAnimada ? " peca-animada" : ""}"><figure><button type="button" data-case="${ci}" data-i="${pi}" aria-label="${rotulo(p)}: ${esc(p.alt)}">
+          <span class="quadro-peca"><img src="${esc(capaDaPeca(p))}" alt="${esc(p.alt)}" loading="lazy"${p.tipo === "video" ? ` data-enquadrar="peca.${esc(p.id)}"` : ""}>${p.capaAnimada ? `<video class="capa-animada" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1" data-src="${esc(p.capaAnimada)}"></video>` : ""}</span>${iconeTipo(p)}
         </button></figure></li>`).join("");
       ul.dispatchEvent(new Event("scroll"));
       if (window.aplicarAjustesDOM) window.aplicarAjustesDOM();
+      if (window.ligarCapasAnimadas) window.ligarCapasAnimadas(ul);
     };
+
+    // capas animadas das vitrines: tocam em loop, sem som, só enquanto aparecem na tela.
+    // Com movimento reduzido (ou se o vídeo falhar) fica o quadro estático por baixo.
+    const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+    const vigia = "IntersectionObserver" in window ? new IntersectionObserver((ents) => ents.forEach((en) => {
+      const v = en.target;
+      if (en.isIntersecting && !semMovimento.matches) {
+        if (!v.getAttribute("src")) { v.src = v.dataset.src; }
+        const t = v.play(); if (t && t.catch) t.catch(() => {});
+      } else if (!v.paused) v.pause();
+    }), { threshold: 0.25 }) : null;
+    window.ligarCapasAnimadas = (raiz) => (raiz || document).querySelectorAll("video.capa-animada:not([data-ligada])").forEach((v) => {
+      v.dataset.ligada = "1";
+      v.addEventListener("error", () => v.remove());
+      v.addEventListener("playing", () => v.classList.add("tocando"));
+      if (vigia) vigia.observe(v);
+    });
+    semMovimento.addEventListener?.("change", () => { if (semMovimento.matches) document.querySelectorAll("video.capa-animada").forEach((v) => v.pause()); });
     document.querySelectorAll(".case").forEach((sec) => {
       const ci = Number(sec.dataset.case);
       window.renderVitrine(ci);
@@ -540,7 +632,45 @@
         if (b.tipo === "secao") return `<h2 class="pp-secao" data-bloco="${esc(b.id)}" data-editavel="${kb}.titulo">${textoDe(`${kb}.titulo`, b.titulo)}</h2>`;
         if (b.tipo === "citacao") return `<blockquote class="pp-citacao larg-${esc(b.largura || "metade")}" data-bloco="${esc(b.id)}">${b.titulo ? `<p class="rotulo" data-editavel="${kb}.titulo">${textoDe(`${kb}.titulo`, b.titulo)}</p>` : ""}<p data-editavel="${kb}.texto">${textoDe(`${kb}.texto`, b.texto)}</p></blockquote>`;
         if (b.tipo === "legenda") return `<p class="pp-legenda" data-bloco="${esc(b.id)}" data-editavel="${kb}.texto">${textoDe(`${kb}.texto`, b.texto)}</p>`;
+        if (b.tipo === "link" && b.arquivo) return `<p class="pp-link pp-baixar" data-bloco="${esc(b.id)}"><a class="link-texto" href="${esc(b.url || "#")}" download data-link-texto data-editavel="${kb}.texto">${textoDe(`${kb}.texto`, b.texto)}</a> <span aria-hidden="true">↓</span>${b.info ? ` <span class="pp-link-info">${esc(b.info)}</span>` : ""}</p>`;
         if (b.tipo === "link") return `<p class="pp-link" data-bloco="${esc(b.id)}"><a class="link-texto" href="${esc(b.url || "#")}" target="_blank" rel="noopener" data-link-texto data-editavel="${kb}.texto">${textoDe(`${kb}.texto`, b.texto)}</a> <span aria-hidden="true">↗</span><span class="sr"> (abre em nova aba)</span></p>`;
+        // vídeo na página: capa, controles e tela cheia nativos; só toca quando o visitante pede (preload="none")
+        if (b.tipo === "video") return `<figure class="pp-video larg-${esc(b.largura || "cheia")}" data-bloco="${esc(b.id)}" data-tamanho data-controles="tam" style="margin:0">
+            <span class="pp-video-quadro" style="${proporcao(b.w, b.h)}"><video controls playsinline preload="none" poster="${esc(b.capa || "")}" aria-label="${esc(b.alt || "")}" data-video="${esc(kb)}"><source src="${esc(b.src)}" type="video/mp4"></video></span>
+            ${b.legenda != null ? `<figcaption data-editavel="${kb}.legenda">${textoDe(`${kb}.legenda`, b.legenda)}</figcaption>` : ""}
+          </figure>`;
+        // slide de apresentação: imagem leve na página; a versão grande só carrega ao ampliar
+        if (b.tipo === "slide") return `<figure class="pp-slide larg-${esc(b.largura || "cheia")}" data-bloco="${esc(b.id)}" data-tamanho data-controles="tam" style="margin:0">
+            <button type="button" class="ampliar-slide" data-grande="${esc(b.grande || b.src)}" aria-label="Ampliar para ler: ${esc(b.alt || "")}">
+              <span class="quadro-int" style="${proporcao(b.w, b.h)}"><img src="${esc(srcDe(kb, b.src))}" alt="${esc(b.alt || "")}"${b.w ? ` width="${b.w}" height="${b.h}"` : ""} loading="lazy" decoding="async" data-capa="${esc(b.src)}" data-capa-chave="${kb}" data-enquadrar="${kb}"></span>
+            </button>
+          </figure>`;
+        // carrossel em mockup de celular (simulação da interface do Instagram, sem números de curtidas ou comentários)
+        if (b.tipo === "insta") {
+          const sl = b.slides || [];
+          return `<figure class="pp-insta" data-bloco="${esc(b.id)}" style="margin:0">
+            <div class="insta-cel" role="group" aria-roledescription="carrossel" aria-label="${esc(b.alt || "Carrossel para Instagram")}">
+              <div class="insta-tela">
+                <div class="insta-topo" aria-hidden="true">${b.avatar ? `<span class="insta-avatar com-foto"><img src="${esc(srcDe(`${kb}.avatar`, b.avatar))}" alt="" data-capa="${esc(b.avatar)}" data-capa-chave="${kb}.avatar"></span>` : `<span class="insta-avatar">${esc((b.perfil || "").split(/\s+/).map((p) => p[0] || "").join("").slice(0, 2))}</span>`}<span class="insta-nome">${esc(b.perfil || "")}</span><span class="insta-mais">•••</span></div>
+                <div class="insta-palco">
+                  <ul class="insta-trilho" tabindex="0" aria-label="Peças do carrossel">${sl.map((s, i) => `<li class="insta-slide" aria-roledescription="peça" aria-label="${i + 1} de ${sl.length}" data-slide="${esc(s.id)}"><img src="${esc(srcDe(`${kb}.s.${s.id}`, s.src))}" alt="${esc(s.alt || "")}"${s.w ? ` width="${s.w}" height="${s.h}"` : ""} loading="lazy" draggable="false" data-capa="${esc(s.src)}" data-capa-chave="${kb}.s.${esc(s.id)}"></li>`).join("")}</ul>
+                  ${sl.length > 1 ? `<button type="button" class="insta-seta ant" aria-label="Peça anterior" hidden>‹</button><button type="button" class="insta-seta prox" aria-label="Próxima peça">›</button><span class="insta-contador" aria-live="polite">1/${sl.length}</span>` : ""}
+                </div>
+                <div class="insta-acoes" aria-hidden="true">
+                  <span class="insta-icones"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.5-4.6a8.4 8.4 0 1 1 15.5-4.3z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3.5 10.2 14.2M21 3.5l-6.7 17-4.1-6.3-6.7-4.1z"/></svg></span>
+                  ${sl.length > 1 ? `<span class="insta-pontos">${sl.map((_, i) => `<i${i === 0 ? ' class="atual"' : ""}></i>`).join("")}</span>` : ""}
+                  <svg class="insta-salvar" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.6-6 4.6z"/></svg>
+                </div>
+              </div>
+            </div>
+            ${b.legenda ? `<figcaption data-editavel="${kb}.legenda">${textoDe(`${kb}.legenda`, b.legenda)}</figcaption>` : ""}
+          </figure>`;
+        }
+        // transcrição do conteúdo (fechada por padrão; abre com um clique)
+        if (b.tipo === "transcricao") return `<details class="pp-transcricao" data-bloco="${esc(b.id)}">
+            <summary><span data-editavel="${kb}.titulo">${textoDe(`${kb}.titulo`, b.titulo || "Transcrição")}</span></summary>
+            <div class="pp-transcricao-corpo">${(b.itens || []).map((it, i) => `<section><h3 data-editavel="${kb}.i${i}.titulo">${textoDe(`${kb}.i${i}.titulo`, it.titulo)}</h3><p data-editavel="${kb}.i${i}.texto">${textoDe(`${kb}.i${i}.texto`, it.texto)}</p></section>`).join("")}</div>
+          </details>`;
         if (b.tipo === "imagem") return imagemEditavel(kb, b, `pp-img larg-${b.largura === "celular-esquerda" ? "celular" : (b.largura || "cheia")}`, true).replace("<figure ", `<figure data-bloco="${esc(b.id)}" `);
         return `<div class="pp-texto larg-${esc(b.largura || "dois-tercos")}" data-bloco="${esc(b.id)}">${b.titulo ? `<h3 data-editavel="${kb}.titulo">${textoDe(`${kb}.titulo`, b.titulo)}</h3>` : ""}<p data-editavel="${kb}.texto"${b.links && b.links.length ? ` data-links="${esc(JSON.stringify(b.links))}"` : ""}>${textoDe(`${kb}.texto`, b.texto)}</p></div>`;
       };
@@ -558,6 +688,8 @@
           <footer class="pp-fim">${voltar}${link}</footer>
         </article>`;
       ligarAmpliar(raiz);
+      ligarSlides(raiz);
+      ligarInsta(raiz);
       marcarLids(raiz);
     }
     if (window.aplicarAjustesDOM) window.aplicarAjustesDOM();

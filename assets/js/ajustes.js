@@ -1,6 +1,6 @@
 /* Ajustes salvos pela prévia editável (python ferramentas/servidor_edicao.py).
    Entram na versão publicada e prevalecem sobre os padrões de conteudo.js. */
-window.AJUSTES_VERSAO = "1796267808582";
+window.AJUSTES_VERSAO = "1796930071152";
 window.AJUSTES = {
   "textos": {
     "fotografia.sub": "Um rolo de cada vez."
@@ -49,9 +49,9 @@ window.AJUSTES = {
       "tam": 1
     },
     "trabalhos.pilha.2": {
-      "zoom": 1.18,
-      "x": 48.7,
-      "y": 18.5,
+      "zoom": 1,
+      "x": 50,
+      "y": 50,
       "tam": 1
     },
     "indice.pasta-trabalhos.2": {
@@ -98,7 +98,7 @@ window.AJUSTES = {
     "indice.pasta-trabalhos.1": "assets/img/trabalhos/ollie-capa.jpg",
     "trabalhos.pilha.3": "assets/img/enviadas/Capa-sab.jpg",
     "trabalhos.pilha.1": "assets/img/carrosseis/bm-duvida/01.jpg",
-    "trabalhos.pilha.2": "assets/img/enviadas/Capa-KIKI-em-azul-ard-sia-uniforme.png",
+    "trabalhos.pilha.2": "assets/img/enviadas/nars-vertical.jpg",
     "indice.pasta-trabalhos.2": "assets/img/social/pcd-remada.jpg",
     "textos.capa.loira-falsa": "assets/img/abertura/infancia-balanco.jpg"
   },
@@ -201,6 +201,14 @@ window.AJUSTES = {
         "alt": "Reels: festa julina",
         "src": "assets/video/enviados/Festa-Julina-web.mp4",
         "capa": "assets/img/social/pcd-arraia.jpg"
+      },
+      {
+        "id": "pcd-aquario",
+        "tipo": "video",
+        "alt": "Reels: passeio ao AquaRio",
+        "src": "assets/video/enviados/Aquario-web.mp4",
+        "capa": "assets/video/enviados/Aquario-capa-animada.jpg",
+        "capaAnimada": "assets/video/enviados/Aquario-capa-animada.mp4"
       }
     ],
     "case:bem-morar": [
