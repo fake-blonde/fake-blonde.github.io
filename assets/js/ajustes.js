@@ -1,6 +1,6 @@
 /* Ajustes salvos pela prévia editável (python ferramentas/servidor_edicao.py).
    Entram na versão publicada e prevalecem sobre os padrões de conteudo.js. */
-window.AJUSTES_VERSAO = "1796930071152";
+window.AJUSTES_VERSAO = "1796932189477";
 window.AJUSTES = {
   "textos": {
     "fotografia.sub": "Um rolo de cada vez."
@@ -49,9 +49,9 @@ window.AJUSTES = {
       "tam": 1
     },
     "trabalhos.pilha.2": {
-      "zoom": 1,
-      "x": 50,
-      "y": 50,
+      "zoom": 1.31,
+      "x": 59.9,
+      "y": 35.1,
       "tam": 1
     },
     "indice.pasta-trabalhos.2": {
@@ -98,7 +98,7 @@ window.AJUSTES = {
     "indice.pasta-trabalhos.1": "assets/img/trabalhos/ollie-capa.jpg",
     "trabalhos.pilha.3": "assets/img/enviadas/Capa-sab.jpg",
     "trabalhos.pilha.1": "assets/img/carrosseis/bm-duvida/01.jpg",
-    "trabalhos.pilha.2": "assets/img/enviadas/nars-vertical.jpg",
+    "trabalhos.pilha.2": "assets/img/enviadas/IMG_3317.JPG.jpeg",
     "indice.pasta-trabalhos.2": "assets/img/social/pcd-remada.jpg",
     "textos.capa.loira-falsa": "assets/img/abertura/infancia-balanco.jpg"
   },
@@ -158,17 +158,25 @@ window.AJUSTES = {
         "capa": "assets/img/enviadas/Capa-Reels-Entrevista-Raquel-1-.jpg"
       },
       {
+        "id": "video-mwfm52e4",
+        "tipo": "video",
+        "alt": "Reels: comemoração + remada de 29/08",
+        "src": "assets/video/enviados/Comemora-o-Remada-29_08-web.mp4",
+        "capa": "assets/img/social/pcd-vem-passar-um-dia.jpg"
+      },
+      {
         "id": "imagem-mwgsi6n2",
         "tipo": "imagem",
         "alt": "Sábado em movimento",
         "src": "assets/img/enviadas/sabado-em-movimento.gif"
       },
       {
-        "id": "video-mwfm52e4",
+        "id": "pcd-aquario",
         "tipo": "video",
-        "alt": "Reels: comemoração + remada de 29/08",
-        "src": "assets/video/enviados/Comemora-o-Remada-29_08-web.mp4",
-        "capa": "assets/img/social/pcd-vem-passar-um-dia.jpg"
+        "alt": "Reels: passeio ao AquaRio",
+        "src": "assets/video/enviados/Aquario-web.mp4",
+        "capa": "assets/video/enviados/Aquario-capa-animada.jpg",
+        "capaAnimada": "assets/video/enviados/Aquario-capa-animada.mp4"
       },
       {
         "id": "pcd-libras",
@@ -201,14 +209,6 @@ window.AJUSTES = {
         "alt": "Reels: festa julina",
         "src": "assets/video/enviados/Festa-Julina-web.mp4",
         "capa": "assets/img/social/pcd-arraia.jpg"
-      },
-      {
-        "id": "pcd-aquario",
-        "tipo": "video",
-        "alt": "Reels: passeio ao AquaRio",
-        "src": "assets/video/enviados/Aquario-web.mp4",
-        "capa": "assets/video/enviados/Aquario-capa-animada.jpg",
-        "capaAnimada": "assets/video/enviados/Aquario-capa-animada.mp4"
       }
     ],
     "case:bem-morar": [
